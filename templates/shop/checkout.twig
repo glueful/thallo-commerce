@@ -7,6 +7,13 @@
   <section class="shop-checkout" data-shop-checkout-page{% if wishlist_scope %} data-shop-scope="{{ wishlist_scope }}"{% endif %} aria-labelledby="shop-checkout-heading">
     <h1 id="shop-checkout-heading">Checkout</h1>
 
+    {% if cart_removed_unavailable|default(0) > 0 %}
+      <p class="shop-checkout__notice" role="status">
+        {{ cart_removed_unavailable == 1
+          ? 'An item in your cart is no longer available and was removed.'
+          : cart_removed_unavailable ~ ' items in your cart are no longer available and were removed.' }}
+      </p>
+    {% endif %}
     {% if checkout.cart.items is empty %}
       <p class="shop-checkout__empty">Your cart is empty.</p>
     {% else %}

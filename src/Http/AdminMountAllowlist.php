@@ -37,6 +37,8 @@ final class AdminMountAllowlist
             'products.destroy',
             'products.bulk_status',
             'variants.bulk_price',
+            // — Scan lookup: barcode, then SKU (glueful/commerce 1.17.0) —
+            'variants.lookup',
             // — Product media —
             'products.media.index',
             'products.media.attach',
@@ -94,6 +96,17 @@ final class AdminMountAllowlist
             // — Inventory —
             'products.stock.index',
             'stock.adjust',
+            // — Stock ledger, locations and transfers (glueful/commerce 1.15.0) —
+            'stock.movements',
+            'stock.transfer',
+            'stock.transfers.show',
+            'locations.index',
+            'locations.show',
+            'locations.store',
+            'locations.update',
+            'locations.default',
+            'locations.archive',
+            'locations.unarchive',
 
             // — Discounts —
             'discounts.index',
