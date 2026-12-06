@@ -608,6 +608,13 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
                 'shared'   => true,
                 'autowire' => true,
             ],
+            // The cart as the shop shows it: lines the engine now refuses (an archived product's,
+            // since glueful/commerce 1.17.1) removed rather than failing the whole page.
+            \Thallo\Commerce\Shop\AvailableCartView::class => [
+                'class'    => \Thallo\Commerce\Shop\AvailableCartView::class,
+                'shared'   => true,
+                'autowire' => true,
+            ],
             // Task 8 (storefront-rendering spec §4): the pack's transactional slug-reservation
             // authority, bound to Commerce's own SlugLifecycleAuthority seam OUTSIDE the
             // thallo.commerce capability gate (registerShopCachePurgeListeners() below is the

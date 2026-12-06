@@ -6,6 +6,7 @@ namespace Thallo\Commerce\Http\Shop;
 
 use Glueful\Bootstrap\ApplicationContext;
 use Glueful\Extensions\Commerce\Cart\CartService;
+use Thallo\Commerce\Shop\AvailableCartView;
 use Glueful\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -42,6 +43,7 @@ final class ShopCartController
     public function __construct(
         private readonly ApplicationContext $context,
         private readonly CartService $carts,
+        private readonly AvailableCartView $available,
         private readonly CartCookie $cookie,
         private readonly ShopUrlGenerator $urls,
         private readonly CanonicalPublicOriginResolver $resolver,
@@ -104,8 +106,8 @@ final class ShopCartController
     /** `GET /cart` — the themed cart page (spec §3/§9): `private, no-store`, noindex. */
     public function page(Request $request): Response
     {
-        $vm = $this->currentViewModel($request);
-        $html = $this->renderCartPage($request, $vm);
+        $current = $this->currentCart($request);
+        $html = $this->renderCartPage($request, $current['vm'], $current['removed']);
 
         return $this->noStore(new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']));
     }
@@ -134,19 +136,35 @@ final class ShopCartController
             $errors = $e->firstErrors();
         }
 
-        $vm = CartViewModel::fromView($this->context, $this->carts->view($this->context, $cart), $this->urls);
+        $view = $this->available->view($this->context, $cart)['view'];
+        $vm = CartViewModel::fromView($this->context, $view, $this->urls);
 
         return $this->respond($request, $vm, $mintedToken, $errors);
     }
 
     private function currentViewModel(Request $request): CartViewModel
     {
+        return $this->currentCart($request)['vm'];
+    }
+
+    /**
+     * The cookie's cart, and how many of its lines were just removed as no longer available.
+     *
+     * @return array{vm: CartViewModel, removed: int}
+     */
+    private function currentCart(Request $request): array
+    {
         $token = $this->cookie->read($request);
         $cart = $token !== null ? $this->carts->byToken($this->context, $token) : null;
+        if ($cart === null) {
+            return ['vm' => CartViewModel::empty($this->context, $this->urls), 'removed' => 0];
+        }
+        $view = $this->available->view($this->context, $cart);
 
-        return $cart !== null
-            ? CartViewModel::fromView($this->context, $this->carts->view($this->context, $cart), $this->urls)
-            : CartViewModel::empty($this->context, $this->urls);
+        return [
+            'vm' => CartViewModel::fromView($this->context, $view['view'], $this->urls),
+            'removed' => $view['removed'],
+        ];
     }
 
     // ------------------------------------------------------------------
@@ -275,7 +293,7 @@ final class ShopCartController
     // discipline against the SAME process-shared RenderContextExtension/TwigFactory)
     // ------------------------------------------------------------------
 
-    private function renderCartPage(Request $request, CartViewModel $vm): string
+    private function renderCartPage(Request $request, CartViewModel $vm, int $removedUnavailable = 0): string
     {
         $env = $this->twigFactory->environment();
         $locale = (string) config($this->context, 'i18n.default_locale', 'en');
@@ -297,6 +315,7 @@ final class ShopCartController
                 'footer' => 'default',
             ],
             'cart' => $vm,
+            'cart_removed_unavailable' => $removedUnavailable,
             'shop_index_url' => $this->urls->shopIndex(),
         ]));
     }

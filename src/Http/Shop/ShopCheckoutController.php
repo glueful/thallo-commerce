@@ -6,6 +6,7 @@ namespace Thallo\Commerce\Http\Shop;
 
 use Glueful\Bootstrap\ApplicationContext;
 use Glueful\Extensions\Commerce\Cart\CartService;
+use Thallo\Commerce\Shop\AvailableCartView;
 use Glueful\Extensions\Commerce\Marketplace\CheckoutConflictException;
 use Glueful\Extensions\Commerce\Orders\CheckoutAttemptContext;
 use Glueful\Extensions\Commerce\Orders\CheckoutPresentation;
@@ -50,6 +51,7 @@ final class ShopCheckoutController
     public function __construct(
         private readonly ApplicationContext $context,
         private readonly CartService $carts,
+        private readonly AvailableCartView $available,
         private readonly CartCookie $cartCookie,
         private readonly GuestOrderCookie $guestCookie,
         private readonly CheckoutService $checkout,
@@ -386,9 +388,14 @@ final class ShopCheckoutController
     ): Response {
         $token = $this->cartCookie->read($request);
         $cart = $token !== null ? $this->carts->byToken($this->context, $token) : null;
-        $cartVm = $cart !== null
-            ? CartViewModel::fromView($this->context, $this->carts->view($this->context, $cart), $this->urls)
-            : CartViewModel::empty($this->context, $this->urls);
+        $removed = 0;
+        if ($cart !== null) {
+            $available = $this->available->view($this->context, $cart);
+            $removed = $available['removed'];
+            $cartVm = CartViewModel::fromView($this->context, $available['view'], $this->urls);
+        } else {
+            $cartVm = CartViewModel::empty($this->context, $this->urls);
+        }
         $key = $submission['idempotency_key'] !== '' ? $submission['idempotency_key'] : bin2hex(random_bytes(16));
 
         return $this->render($request, 'shop/checkout.twig', [
@@ -396,6 +403,7 @@ final class ShopCheckoutController
             'submitted' => $submission,
             'quote' => $quote,
             'errors' => $this->flattenErrors($errors),
+            'cart_removed_unavailable' => $removed,
         ], $status);
     }
 
