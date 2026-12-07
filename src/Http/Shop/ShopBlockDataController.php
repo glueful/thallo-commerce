@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Thallo\Commerce\Links\ProductLinkService;
+use Thallo\Commerce\Shop\ShopTaxDisplay;
 use Thallo\Commerce\Shop\ShopUrlGenerator;
 use Thallo\Commerce\Shop\ViewModels\AddToCartViewModel;
 use Thallo\Commerce\Shop\ViewModels\ProductCardViewModel;
@@ -94,7 +95,13 @@ final class ShopBlockDataController
         $uuid = (string) $product['uuid'];
         $variants = $this->variants->forProduct($this->context, $tenant, $uuid);
         $cover = $this->media->coverFor($this->context, $tenant, $uuid);
-        $vm = ProductViewModel::fromRow($product, $variants, $this->coverUrlFor($tenant, $uuid, $cover), $this->urls);
+        $vm = ProductViewModel::fromRow(
+            $product,
+            $variants,
+            $this->coverUrlFor($tenant, $uuid, $cover),
+            $this->urls,
+            inclTaxNote: (new ShopTaxDisplay($this->context))->showsInclTaxNote(),
+        );
 
         return $this->noStore(new JsonResponse(['product' => $vm->toArray()]));
     }

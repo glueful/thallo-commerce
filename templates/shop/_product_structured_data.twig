@@ -18,5 +18,15 @@
       price: product.priceDecimal,
       priceCurrency: product.currency,
     }}) %}
+    {# Tax-inclusive prices: the price includes tax in a store that charges it. Absent otherwise,
+       as before the setting existed. #}
+    {% if product.inclTaxNote|default(false) %}
+      {% set structuredData = structuredData|merge({offers: structuredData.offers|merge({priceSpecification: {
+        '@type': 'PriceSpecification',
+        price: product.priceDecimal,
+        priceCurrency: product.currency,
+        valueAddedTaxIncluded: true,
+      }})}) %}
+    {% endif %}
   {% endif %}
   <script type="application/ld+json">{{ json_script(structuredData) }}</script>
