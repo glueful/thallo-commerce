@@ -45,6 +45,7 @@ final class CommerceSettingsController
 
     /** Boolean-typed editable keys (Task 6): validated/read as real booleans, stored as '1'|'0'. */
     private const BOOLEAN_KEYS = [
+        'commerce.tax.prices_include_tax',
         'commerce.invoice.show_sku',
         'commerce.invoice.show_addresses',
         'commerce.invoice.show_tax_id',
@@ -290,6 +291,7 @@ final class CommerceSettingsController
         return match ($key) {
             'commerce.currency' => CommerceSettings::currency($this->context),
             'commerce.tax.flat_rate_bps' => CommerceSettings::taxFlatRateBps($this->context),
+            'commerce.tax.prices_include_tax' => $this->boolEffective($key, false),
             'commerce.orders.number_format' => CommerceSettings::orderNumberFormat($this->context),
             'commerce.orders.expiry_minutes' => CommerceSettings::orderExpiryMinutes($this->context),
             'commerce.cart.ttl_days' => CommerceSettings::cartTtlDays($this->context),
@@ -321,6 +323,7 @@ final class CommerceSettingsController
             'commerce.currency' => (string) config($this->context, $key, 'USD'),
             'commerce.orders.number_format' => (string) config($this->context, $key, 'ORD-{seq}'),
             'commerce.tax.flat_rate_bps' => (int) config($this->context, $key, 0),
+            'commerce.tax.prices_include_tax' => $this->configBool($key, false),
             'commerce.orders.expiry_minutes' => (int) config($this->context, $key, 60),
             'commerce.cart.ttl_days' => (int) config($this->context, $key, 30),
             'commerce.reports.low_stock_threshold' => (int) config($this->context, $key, 2),
