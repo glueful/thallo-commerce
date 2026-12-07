@@ -30,7 +30,7 @@
             </label>
             <button type="button" data-shop-qty-plus aria-label="Increase quantity">+</button>
           </div>
-          <button class="shop-product__submit" type="submit">Add to cart{% if unit_price %} — <span data-shop-buy-price>{{ unit_price }}</span>{% if product.inclTaxNote|default(false) %} <span class="shop-price__tax-note">incl. tax</span>{% endif %}{% endif %}</button>
+          <button class="shop-product__submit" type="submit">Add to cart{% if unit_price %} — <span data-shop-buy-price>{{ unit_price }}</span>{{ product.inclTaxNote|default(false) ? ' <span class="shop-price__tax-note">incl. tax</span>' : '' }}{% endif %}</button>
         </div>
       </form>
     {% elseif product.addToCart.available %}
