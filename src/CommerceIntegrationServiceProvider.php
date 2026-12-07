@@ -31,6 +31,8 @@ use Glueful\Extensions\Commerce\Tenancy\CommerceTenantPurge;
 use Glueful\Extensions\Commerce\Tenancy\CommerceTenantResolution;
 use Glueful\Extensions\Commerce\Support\CommerceSettingsOverride;
 use Thallo\Commerce\Settings\SettingsStoreCommerceOverride;
+use Thallo\Commerce\Authorization\ThalloCostAccessPolicy;
+use Glueful\Extensions\Commerce\Contracts\CostAccessPolicy;
 use Glueful\Extensions\Commerce\Tenancy\TenantAdopter;
 use Glueful\Extensions\Contracts\Tenancy\TenantTableRegistry;
 use Glueful\Extensions\ServiceProvider;
@@ -257,6 +259,16 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             // can_view/can_manage flags and the route's own gate can never disagree.
             CommerceMetaController::class => [
                 'class'    => CommerceMetaController::class,
+                'shared'   => true,
+                'autowire' => true,
+            ],
+            // Cost access (cost, barcode and scanning design §4): Commerce enforces on every
+            // admin route; Thallo answers from View costs / Edit costs. Only the concrete is
+            // defined here: Commerce's own CostAccessPolicy default is written first and wins
+            // the definition merge, so the contract id is re-pinned at boot()
+            // ({@see self::rebindCostAccessPolicy()}).
+            ThalloCostAccessPolicy::class => [
+                'class'    => ThalloCostAccessPolicy::class,
                 'shared'   => true,
                 'autowire' => true,
             ],
@@ -927,6 +939,27 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
      * `PaymentLinkHostSeamsTest` asserts both ids resolve to the Thallo implementations. A future
      * boot-time consumer of the payment-link service would have to load AFTER this provider.
      */
+    /**
+     * Commerce binds `CostAccessPolicy` to its allow-all default, and a pack definition for the
+     * same id is dropped (first writer wins, this pack loads after Commerce). Re-pinned here, the
+     * {@see self::rebindPaymentLinkSeams()} idiom, so Commerce's cost middleware asks Thallo's
+     * View costs / Edit costs. Fails closed in spirit: without a rebindable container the
+     * CostAccessTest suite fails, rather than costs silently showing to everyone.
+     */
+    private function rebindCostAccessPolicy(): void
+    {
+        if (!$this->app instanceof RebindableContainer || !interface_exists(CostAccessPolicy::class)) {
+            return;
+        }
+
+        $this->app->load([
+            CostAccessPolicy::class => new FactoryDefinition(
+                CostAccessPolicy::class,
+                static fn (ContainerInterface $c): ThalloCostAccessPolicy => $c->get(ThalloCostAccessPolicy::class),
+            ),
+        ]);
+    }
+
     private function rebindPaymentLinkSeams(): void
     {
         // Interface guard (framework ≥ 1.82.1) so the re-pin also reaches the compiled container.
@@ -1278,6 +1311,7 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             // public routes they point at must appear and disappear together, or a minted link
             // would carry a URL that 404s.
             $this->rebindPaymentLinkSeams();
+            $this->rebindCostAccessPolicy();
 
             // Capability-boundary pin: the pack template dir joins Render's resolution chain
             // ONLY while the capability is on. With it off, `blocks/product-grid.twig` etc.

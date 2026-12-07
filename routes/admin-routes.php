@@ -30,6 +30,11 @@ use Glueful\Routing\Router;
  *   4. admin_tenant_binding — binds the operator's selected workspace, so tenant resolution
  *      (CommerceTenantResolution) and the pack's own link table both scope to it (mirrors
  *      routes/admin.php); inert until full resolution, tenant_bootstrap handles bootstrap.
+ *   5. commerce_cost_access — LAST on every route, after its permission check (cost, barcode and
+ *      scanning design §5): Commerce's cost filter strips cost fields for staff without View
+ *      costs and refuses cost writes without Edit costs, here as on Commerce's own mounts. It is
+ *      attached per route, not in the group array, because the router appends a route's own
+ *      middleware after the group's.
  *
  * Every route in this group carries an explicit `thallo.commerce.admin.<key>` name (Task 8):
  * `AdminOpenApiGateTest` asserts the resulting operation ids are globally unique and prefixed
@@ -48,18 +53,18 @@ $router->group(
     ],
     function (Router $router): void {
         $router->put('/products/{productUuid}/link', [ProductLinkController::class, 'link'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.products.link.set');
         $router->delete('/products/{productUuid}/link', [ProductLinkController::class, 'unlink'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.products.link.unset');
         // Task 7: regraded from commerce.manage-only — a view-only operator can look up an
         // existing link (or confirm a product has none) without also holding manage rights.
         $router->get('/products/{productUuid}/link', [ProductLinkController::class, 'showByProduct'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.products.link.show');
         $router->get('/entries/{entryUuid}/link', [ProductLinkController::class, 'showByEntry'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.entries.link.show');
         // Task 7: the linkage picker's entry search stays manage-only (it exists to support
         // CREATING/CHANGING a link, unlike the two read-only lookups above). Registered here
@@ -67,20 +72,20 @@ $router->group(
         // route's dynamic `/entries/{entryUuid}/link` path never shadow one another — proven by
         // AdminAuthorizationMatrixTest/ProductLinkApiTest driving both through the real router.
         $router->get('/entries', [ProductLinkController::class, 'searchEntries'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.entries.search');
         // Task 8 (design spec §4.3): the single settings/entitlement probe the SPA area shares
         // across every page and editor panel. `view` mode — commerce.manage satisfies it too via
         // the capability catalog's implication (see CommerceMetaController's own docblock).
         $router->get('/meta', [CommerceMetaController::class, 'meta'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.meta');
         // Store settings (store-settings spec §3.4): read graded like /meta; writes manage-only.
         $router->get('/settings', [CommerceSettingsController::class, 'show'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.settings.show');
         $router->put('/settings', [CommerceSettingsController::class, 'update'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.settings.update');
         // Payments settings RETIRED (platform-payments-settings spec, Task 6): gateway
         // credentials are platform/installation-level infrastructure, not per-store content, so
@@ -89,28 +94,28 @@ $router->group(
         // no longer owns any payments-settings surface.
         // Order-email switches (store-settings spec §4.2 follow-up): same grading again.
         $router->get('/emails', [EmailSettingsController::class, 'show'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.emails.show');
         $router->put('/emails', [EmailSettingsController::class, 'update'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.emails.update');
         // Marketplace settings (store-settings spec §3.6): reads view-graded, writes manage-only.
         // Thin front over commerce's marketplace services; writes 409 while the boot-time master
         // flag (COMMERCE_MARKETPLACE_ENABLED) is off.
         $router->get('/marketplace', [MarketplaceSettingsController::class, 'show'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.marketplace.show');
         $router->post('/marketplace/activate', [MarketplaceSettingsController::class, 'activate'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.marketplace.activate');
         $router->post('/marketplace/deactivate', [MarketplaceSettingsController::class, 'deactivate'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.marketplace.deactivate');
         $router->put('/marketplace/commission', [MarketplaceSettingsController::class, 'updateCommission'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.marketplace.commission');
         $router->put('/marketplace/master', [MarketplaceSettingsController::class, 'setMaster'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.marketplace.master');
         // Task 3 (orders-invoices-receipts plan): TEMPORARY app-owned filtered orders search,
         // until Commerce's own admin orders endpoint gains equivalent filter parity upstream
@@ -120,7 +125,7 @@ $router->group(
         // shadow) that route regardless of registration order (Router::match() step 1 vs step 2).
         // View authority, matching every other read in this pack's own group.
         $router->get('/orders/search', [AdminOrderSearchController::class, 'search'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.orders.search');
         // Task 4 (orders-invoices-receipts plan): the bounded streamed CSV export sharing
         // AdminOrderSearchQuery/AdminOrderSearchFilter with the search route above (see
@@ -128,7 +133,7 @@ $router->group(
         // ('/orders/export'), same non-shadowing reasoning as '/orders/search'. Same view
         // authority as every other read in this pack's own group.
         $router->get('/orders/export', [AdminOrderExportController::class, 'export'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.orders.export');
         // Task 5 (orders-invoices-receipts plan): the admin order payment summary, reading
         // Payvia's own `payments`/`payment_intents` tables (see
@@ -139,7 +144,7 @@ $router->group(
         // "payments" entry under the `orders` domain), so there is nothing to collide with either
         // way. Same view authority as every other read in this pack's own group.
         $router->get('/orders/{uuid}/payments', [AdminOrderPaymentsController::class, 'payments'])
-            ->middleware('content_permission:commerce.view,commerce.manage')
+            ->middleware(['content_permission:commerce.view,commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.orders.payments');
         // Task 13 (admin-order-creation cycle 2, design spec §2.8): the server-orchestrated
         // walk-in finish -- markPaid() then fulfill(), each keeping its own CAS/audit/events (see
@@ -149,7 +154,7 @@ $router->group(
         // `/orders/{uuid}/payments`: the vendor catalog declares no `complete-sale` key under the
         // `orders` domain, so nothing can shadow it or be shadowed by it either way.
         $router->post('/orders/{uuid}/complete-sale', [AdminCompleteSaleController::class, 'completeSale'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.orders.complete_sale');
         // Payment links Task 12 (payment-links spec §2.4): the ONE payment-link surface this pack
         // owns. Mint (`POST /orders/{uuid}/payment-link`), revoke (`DELETE`) and status (`GET`)
@@ -162,7 +167,7 @@ $router->group(
         // MANAGE authority: a send emails a bearer credential and, in regenerate mode,
         // invalidates the order's existing link.
         $router->post('/orders/{uuid}/payment-link/send', [AdminPaymentLinkSendController::class, 'send'])
-            ->middleware('content_permission:commerce.manage')
+            ->middleware(['content_permission:commerce.manage', 'commerce_cost_access'])
             ->name('thallo.commerce.admin.orders.payment_link.send');
     },
 );

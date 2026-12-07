@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Thallo\Commerce\Email\RichEmailAvailability;
 use Thallo\Commerce\Shop\StorefrontPreviewUrlBuilder;
 use Thallo\Contracts\Authorization\PermissionRequirementAuthority;
+use Glueful\Extensions\Commerce\Contracts\CostAccessPolicy;
 
 use function config;
 
@@ -72,6 +73,7 @@ final class CommerceMetaController
         private readonly PermissionRequirementAuthority $authority,
         private readonly StorefrontPreviewUrlBuilder $previewUrls,
         private readonly RichEmailAvailability $email,
+        private readonly CostAccessPolicy $costs,
     ) {
     }
 
@@ -85,6 +87,8 @@ final class CommerceMetaController
      *     can_manage:bool,
      *     can_attach_user:bool,
      *     email_available:bool,
+     *     can_view_costs:bool,
+     *     can_edit_costs:bool,
      * }
      */
     #[ApiOperation(
@@ -115,6 +119,8 @@ final class CommerceMetaController
             'can_manage' => $this->authority->allows($request, ['commerce.manage']),
             'can_attach_user' => $userLookupEnabled && $userLookupListEnabled && $canViewUsers,
             'email_available' => $this->email->isAvailable(),
+            'can_view_costs' => $this->costs->canViewCost($this->context, $request),
+            'can_edit_costs' => $this->costs->canEditCost($this->context, $request),
         ]);
     }
 }
