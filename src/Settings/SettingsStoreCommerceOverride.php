@@ -28,6 +28,9 @@ final class SettingsStoreCommerceOverride implements CommerceSettingsOverride
     public const EDITABLE_KEYS = [
         'commerce.currency',
         'commerce.tax.flat_rate_bps',
+        // Tax-inclusive prices (commerce 1.18): prices, fixed discounts and shipping rates are
+        // gross and tax is taken out of them. Frozen on each order as `prices_include_tax`.
+        'commerce.tax.prices_include_tax',
         'commerce.orders.number_format',
         'commerce.orders.expiry_minutes',
         'commerce.cart.ttl_days',
