@@ -367,6 +367,12 @@
     setRegionText('[data-shop-quote-subtotal]', quoteText(formatted.subtotal, totals.subtotal, suffix));
     setRegionText('[data-shop-quote-shipping]', quoteText(formatted.shipping_total, totals.shipping_total, suffix));
     setRegionText('[data-shop-quote-tax]', quoteText(formatted.tax_total, totals.tax_total, suffix));
+    // Tax-inclusive prices: the total already includes the tax, so the Tax row hides and the
+    // "Includes X tax" line shows. Every quote carries its own mode.
+    var included = data.prices_include_tax === true;
+    setRegionText('[data-shop-quote-tax-included-amount]', quoteText(formatted.tax_total, totals.tax_total, suffix));
+    setRegionHidden('[data-shop-quote-tax-row]', included);
+    setRegionHidden('[data-shop-quote-tax-included]', !included);
     setRegionText('[data-shop-quote-total]', quoteText(formatted.grand_total, totals.grand_total, suffix));
     rebuildShippingMethods(data);
   }
@@ -451,6 +457,13 @@
     var els = qsa(document, selector);
     for (var i = 0; i < els.length; i++) {
       els[i].textContent = String(value);
+    }
+  }
+
+  function setRegionHidden(selector, hidden) {
+    var els = qsa(document, selector);
+    for (var i = 0; i < els.length; i++) {
+      els[i].hidden = hidden;
     }
   }
 

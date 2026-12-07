@@ -9,6 +9,7 @@ use Glueful\Extensions\Commerce\Cart\AddonSnapshot;
 use Glueful\Extensions\Commerce\Pricing\Totals;
 use Glueful\Extensions\Commerce\Support\CommerceSettings;
 use Glueful\Extensions\Commerce\Support\Money;
+use Thallo\Commerce\Shop\ShopTaxDisplay;
 use Thallo\Commerce\Shop\ShopUrlGenerator;
 
 use function config;
@@ -47,6 +48,7 @@ final class CartViewModel
         public readonly string $currency,
         public readonly string $cartUrl,
         public readonly string $checkoutUrl,
+        public readonly bool $pricesIncludeTax = false,
     ) {
     }
 
@@ -72,6 +74,7 @@ final class CartViewModel
             currency: $currency,
             cartUrl: $urls->cart(),
             checkoutUrl: $urls->checkout(),
+            pricesIncludeTax: (new ShopTaxDisplay($context))->pricesIncludeTax(),
         );
     }
 
@@ -128,6 +131,7 @@ final class CartViewModel
             currency: $currency,
             cartUrl: $urls->cart(),
             checkoutUrl: $urls->checkout(),
+            pricesIncludeTax: (new ShopTaxDisplay($context))->pricesIncludeTax(),
         );
     }
 

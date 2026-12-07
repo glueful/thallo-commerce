@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Thallo\Commerce\Shop\ShopUrlGenerator;
 use Thallo\Commerce\Shop\ViewModels\CartViewModel;
+use Thallo\Commerce\Shop\ShopTaxDisplay;
 use Thallo\Commerce\Shop\ViewModels\CheckoutViewModel;
 use Thallo\Commerce\Shop\ViewModels\ConfirmationViewModel;
 use Thallo\Contracts\Account\StorefrontAccountIdentityReader;
@@ -166,6 +167,9 @@ final class ShopCheckoutController
                 'grand_total' => Money::format($totals->grandTotal, $currency),
             ],
             'currency' => $currency,
+            // Tax-inclusive prices: the mode these totals were priced under, so the page and
+            // shop.js say "includes X tax" instead of adding a Tax row.
+            'prices_include_tax' => (new ShopTaxDisplay($this->context))->pricesIncludeTax(),
             'shipping_options' => array_map(
                 static fn ($o): array => [
                     'id' => $o->id,
