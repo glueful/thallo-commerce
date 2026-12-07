@@ -943,12 +943,18 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
      * Commerce binds `CostAccessPolicy` to its allow-all default, and a pack definition for the
      * same id is dropped (first writer wins, this pack loads after Commerce). Re-pinned here, the
      * {@see self::rebindPaymentLinkSeams()} idiom, so Commerce's cost middleware asks Thallo's
-     * View costs / Edit costs. Fails closed in spirit: without a rebindable container the
-     * CostAccessTest suite fails, rather than costs silently showing to everyone.
+     * View costs / Edit costs. Without a rebindable container the re-pin can't happen and Commerce's
+     * allow-all default stays, so every admin user would see and set costs: that is logged as an
+     * error on every boot rather than passing silently (CostAccessTest also fails).
      */
     private function rebindCostAccessPolicy(): void
     {
-        if (!$this->app instanceof RebindableContainer || !interface_exists(CostAccessPolicy::class)) {
+        if (!interface_exists(CostAccessPolicy::class)) {
+            return;
+        }
+        if (!$this->app instanceof RebindableContainer) {
+            error_log('[thallo-commerce] Cost permissions are NOT enforced: the container can\'t be rebound, '
+                . 'so View costs / Edit costs fall back to Commerce\'s allow-all default.');
             return;
         }
 
