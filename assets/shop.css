@@ -1298,6 +1298,10 @@
 .shop-checkout__totals {
   margin: 1rem 0 1.5rem;
 }
+/* The note under the totals list keeps the 1rem gap it had inside it (margins collapse to 1.5rem - 0.5rem). */
+.shop-checkout__totals + .shop-checkout__totals-note {
+  margin-top: -0.5rem;
+}
 .shop-checkout__totals-row {
   display: flex;
   justify-content: space-between;
