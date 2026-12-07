@@ -142,18 +142,20 @@
                 <dd data-shop-quote-tax>{{ quote.totals_formatted.tax_total }} {{ quote.currency }}</dd></div>
               <div class="shop-checkout__totals-row shop-checkout__totals-row--grand"><dt>Total</dt>
                 <dd data-shop-quote-total>{{ quote.totals_formatted.grand_total }} {{ quote.currency }}</dd></div>
-              <p class="shop-checkout__totals-note" data-shop-quote-tax-included{% if not quote.prices_include_tax|default(false) %} hidden{% endif %}>Includes <span data-shop-quote-tax-included-amount>{{ quote.totals_formatted.tax_total }} {{ quote.currency }}</span> tax</p>
             {% else %}
               <div class="shop-checkout__totals-row shop-checkout__totals-row--grand">
                 <dt>Total</dt><dd data-shop-quote-total>{{ checkout.cart.grandTotalFormatted }} {{ checkout.cart.currency }}</dd>
               </div>
-              {% if checkout.cart.pricesIncludeTax %}
-                <p class="shop-checkout__totals-note">Shipping is calculated from your address; prices include tax.</p>
-              {% else %}
-                <p class="shop-checkout__totals-note">Shipping and tax are calculated from your address.</p>
-              {% endif %}
             {% endif %}
           </dl>
+          {# The notes follow the list: a <dl> holds only its dt/dd rows. #}
+          {% if quote %}
+            <p class="shop-checkout__totals-note" data-shop-quote-tax-included{% if not quote.prices_include_tax|default(false) %} hidden{% endif %}>Includes <span data-shop-quote-tax-included-amount>{{ quote.totals_formatted.tax_total }} {{ quote.currency }}</span> tax</p>
+          {% elseif checkout.cart.pricesIncludeTax %}
+            <p class="shop-checkout__totals-note">Shipping is calculated from your address; prices include tax.</p>
+          {% else %}
+            <p class="shop-checkout__totals-note">Shipping and tax are calculated from your address.</p>
+          {% endif %}
         </aside>
       </div>
     {% endif %}
