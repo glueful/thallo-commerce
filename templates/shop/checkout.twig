@@ -136,15 +136,22 @@
               {% endif %}
               <div class="shop-checkout__totals-row"><dt>Shipping</dt>
                 <dd data-shop-quote-shipping>{{ quote.totals_formatted.shipping_total }} {{ quote.currency }}</dd></div>
-              <div class="shop-checkout__totals-row"><dt>Tax</dt>
+              {# Tax-inclusive prices: the Tax row hides and the note under Total says what the
+                 total includes; shop.js toggles both from each quote's prices_include_tax. #}
+              <div class="shop-checkout__totals-row" data-shop-quote-tax-row{% if quote.prices_include_tax|default(false) %} hidden{% endif %}><dt>Tax</dt>
                 <dd data-shop-quote-tax>{{ quote.totals_formatted.tax_total }} {{ quote.currency }}</dd></div>
               <div class="shop-checkout__totals-row shop-checkout__totals-row--grand"><dt>Total</dt>
                 <dd data-shop-quote-total>{{ quote.totals_formatted.grand_total }} {{ quote.currency }}</dd></div>
+              <p class="shop-checkout__totals-note" data-shop-quote-tax-included{% if not quote.prices_include_tax|default(false) %} hidden{% endif %}>Includes <span data-shop-quote-tax-included-amount>{{ quote.totals_formatted.tax_total }} {{ quote.currency }}</span> tax</p>
             {% else %}
               <div class="shop-checkout__totals-row shop-checkout__totals-row--grand">
                 <dt>Total</dt><dd data-shop-quote-total>{{ checkout.cart.grandTotalFormatted }} {{ checkout.cart.currency }}</dd>
               </div>
-              <p class="shop-checkout__totals-note">Shipping and tax are calculated from your address.</p>
+              {% if checkout.cart.pricesIncludeTax %}
+                <p class="shop-checkout__totals-note">Shipping is calculated from your address; prices include tax.</p>
+              {% else %}
+                <p class="shop-checkout__totals-note">Shipping and tax are calculated from your address.</p>
+              {% endif %}
             {% endif %}
           </dl>
         </aside>

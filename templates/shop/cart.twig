@@ -78,7 +78,7 @@
           <dt>Shipping</dt><dd>{{ cart.shippingTotalFormatted }} {{ cart.currency }}</dd>
         </div>
         {% endif %}
-        {% if cart.taxTotal > 0 %}
+        {% if cart.taxTotal > 0 and not cart.pricesIncludeTax %}
         <div class="shop-cart__totals-row">
           <dt>Tax</dt><dd>{{ cart.taxTotalFormatted }} {{ cart.currency }}</dd>
         </div>
@@ -87,6 +87,9 @@
           <dt>Total</dt><dd>{{ cart.grandTotalFormatted }} {{ cart.currency }}</dd>
         </div>
       </dl>
+      {% if cart.pricesIncludeTax %}
+        <p class="shop-cart__totals-note">Includes tax</p>
+      {% endif %}
 
       <p class="shop-cart__actions">
         <a class="shop-cart__continue" href="{{ shop_index_url }}">Continue shopping</a>
