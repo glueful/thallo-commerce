@@ -121,6 +121,16 @@ final class ShopPageCache implements RouteMiddleware
             $this->cache->delete($key);
         }
 
+        // Tax-inclusive prices: shop pages print prices, so each is guarded by the workspace's price
+        // display token, read HERE — before the controller reads the setting. A switch replaces the
+        // token, so a render that read the old mode stores under a token no request accepts. No
+        // readable token: served, never cached.
+        $priceDisplay = (new PriceDisplayGuard($this->cache))->read($tenant);
+        if ($priceDisplay === null) {
+            return $next($request);
+        }
+        $priceDisplayKey = PriceDisplayGuard::key($tenant);
+
         $response = $next($request);
         if (!$response instanceof Response) {
             return $response;
@@ -137,9 +147,12 @@ final class ShopPageCache implements RouteMiddleware
 
         if ($status === 200) {
             $hints = RenderCacheHints::fromRequest($request);
-            $entry = $this->entry($body, 200, $contentType, $cacheTag, $hints->guards);
+            // A block that read the price token itself and saw another value straddled a switch.
+            $straddled = isset($hints->guards[$priceDisplayKey]) && $hints->guards[$priceDisplayKey] !== $priceDisplay;
+            $guards = [$priceDisplayKey => $priceDisplay] + $hints->guards;
+            $entry = $this->entry($body, 200, $contentType, $cacheTag, $guards);
             // Stored only while the render may be cached and every guard it read still holds.
-            if (!$hints->uncacheable && RenderCacheGuards::hold($this->cache, $hints->guards)) {
+            if (!$hints->uncacheable && !$straddled && RenderCacheGuards::hold($this->cache, $guards)) {
                 $this->cache->set($key, $entry, $this->ttl);
                 $this->cache->addTags(
                     $key,

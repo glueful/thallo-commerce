@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Thallo\Commerce\Http;
 
 use Glueful\Bootstrap\ApplicationContext;
+use Glueful\Cache\CacheStore;
 use Glueful\Extensions\Commerce\Catalog\VariantRepository;
 use Glueful\Extensions\Commerce\Orders\OrderRepository;
 use Glueful\Extensions\Commerce\Support\CommerceSettings;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Thallo\Commerce\Settings\CommerceSettingsStore;
 use Thallo\Commerce\Settings\InvoiceLogoResolver;
 use Thallo\Commerce\Settings\SettingsStoreCommerceOverride;
+use Thallo\Commerce\Shop\PriceDisplayGuard;
 use Thallo\Commerce\Shop\ShopUrlGenerator;
 
 /**
@@ -149,6 +151,7 @@ final class CommerceSettingsController
         }
 
         $currencyBefore = CommerceSettings::currency($this->context);
+        $priceDisplayBefore = $this->priceDisplay();
 
         $store = $this->store();
         foreach ($forgets as $key) {
@@ -170,7 +173,28 @@ final class CommerceSettingsController
             );
         }
 
+        // Tax-inclusive prices: a write that changes how prices are shown replaces the workspace's
+        // price-display guard, so no cached page keeps the old mode (store-settings writes purge nothing).
+        if ($this->priceDisplay() !== $priceDisplayBefore) {
+            $cache = $this->context->getContainer()->get(CacheStore::class);
+            (new PriceDisplayGuard($cache))->bump($this->tenants->tenantUuid($this->context));
+        }
+
         return $this->show($request);
+    }
+
+    /**
+     * What a shown price depends on: whether prices include tax, and the flat tax rate (whether the
+     * store charges tax decides the "incl. tax" note).
+     *
+     * @return array{0: bool, 1: int}
+     */
+    private function priceDisplay(): array
+    {
+        return [
+            CommerceSettings::pricesIncludeTax($this->context),
+            CommerceSettings::taxFlatRateBps($this->context),
+        ];
     }
 
     /** Validates one field per spec §3.1, returning the canonical STRING to store. */
