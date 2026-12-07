@@ -612,7 +612,7 @@
   // storefront-v1 spec §5: `_product_card.twig` stays the SERVER card renderer, and this is
   // its client twin — both consume the same closed ProductCardViewModel projection
   // ({uuid, name, url, cover_url, rating, price_formatted, compare_at_formatted,
-  // category_name, cart_mode, direct_variant_uuid}), and ShopBlocksTest pins their shared
+  // category_name, cart_mode, direct_variant_uuid, incl_tax_note}), and ShopBlocksTest pins their shared
   // class/data/ARIA hook set so a redesign of either cannot silently drift. Consumed by BOTH
   // the wishlist page (the Product grid renders its cards on the server, product grid spec §3.1).
   //
@@ -634,6 +634,21 @@
   var ICON_HEART = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 '
     + '4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
   var ICON_STAR = 'M12 2l2.9 6.26 6.85.63-5.17 4.6 1.53 6.72L12 16.7l-6.11 3.51 1.53-6.72-5.17-4.6 6.85-.63z';
+
+  /**
+   * Tax-inclusive prices: " incl. tax" after a price whose JSON carries `incl_tax_note` (the server
+   * decides it — prices include tax in a store that charges tax), as the server templates render it.
+   */
+  function appendTaxNote(price, product) {
+    if (!product || product.incl_tax_note !== true) {
+      return;
+    }
+    price.appendChild(document.createTextNode(' '));
+    var note = document.createElement('span');
+    note.className = 'shop-price__tax-note';
+    note.textContent = 'incl. tax';
+    price.appendChild(note);
+  }
 
   /** An inline currentColor icon — omitted entirely where createElementNS is unavailable. */
   function cardIcon(path, className) {
@@ -791,6 +806,7 @@
       current.className = 'shop-grid__price-current';
       current.textContent = product.price_formatted;
       price.appendChild(current);
+      appendTaxNote(price, product);
       if (product.compare_at_formatted) {
         var was = document.createElement('s');
         was.textContent = product.compare_at_formatted;
@@ -901,6 +917,7 @@
         var price = document.createElement('span');
         price.className = 'thallo-block-featured-product__price';
         price.textContent = product.price_formatted + ' ' + (product.currency || '');
+        appendTaxNote(price, product);
         a.appendChild(price);
       }
       body.appendChild(a);

@@ -675,6 +675,12 @@
   font-size: 0.8125rem;
   color: color-mix(in srgb, currentColor 45%, transparent);
 }
+/* Tax-inclusive prices: "incl. tax" after a price, quieter than the price itself. */
+.shop-price__tax-note {
+  font-size: 0.8125em;
+  font-weight: 400;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
 .shop-grid .empty {
   grid-column: 1 / -1;
   padding: 2rem 0;

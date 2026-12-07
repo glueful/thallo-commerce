@@ -11,7 +11,7 @@ namespace Thallo\Commerce\Shop\ViewModels;
  * cards can never drift.
  *
  * `toArray()` emits EXACTLY the pinned allowlist — `{uuid, name, url, cover_url, rating,
- * price_formatted, compare_at_formatted, category_name, cart_mode, direct_variant_uuid}` —
+ * price_formatted, compare_at_formatted, category_name, cart_mode, direct_variant_uuid, incl_tax_note}` —
  * and nothing else; ProductCardViewModelTest guards it with an `array_keys` equality
  * assertion. Every display derivation (price, compare-at, rating, URL, cover) is REUSED from
  * {@see ProductViewModel::fromRow()} — this class re-derives nothing from raw rows.
@@ -48,6 +48,8 @@ final class ProductCardViewModel
         public readonly array $categories,
         public readonly array $tags,
         public readonly ?array $coverImage = null,
+        /** Tax-inclusive prices: "incl. tax" follows the card's price ({@see ProductViewModel::$inclTaxNote}). */
+        public readonly bool $inclTaxNote = false,
     ) {
     }
 
@@ -84,6 +86,7 @@ final class ProductCardViewModel
             categories: $categories,
             tags: $tags,
             coverImage: $product->coverImage,
+            inclTaxNote: $product->inclTaxNote,
         );
     }
 
@@ -124,6 +127,8 @@ final class ProductCardViewModel
             'tags' => $this->tags,
             // The cover's sized copies, what a card's image reads.
             'coverImage' => $this->coverImage,
+            // Tax-inclusive prices: what a card's price reads.
+            'inclTaxNote' => $this->inclTaxNote,
         ];
     }
 
@@ -141,6 +146,7 @@ final class ProductCardViewModel
             'category_name' => $this->categoryName,
             'cart_mode' => $this->cartMode,
             'direct_variant_uuid' => $this->directVariantUuid,
+            'incl_tax_note' => $this->inclTaxNote,
         ];
     }
 }

@@ -108,6 +108,7 @@ final class ShopProductPage
             $addToCart,
             $gallery,
             $coverImage,
+            (new ShopTaxDisplay($this->context))->showsInclTaxNote(),
         );
 
         $enrichment = $this->resolveEnrichment($tenant, $uuid);
@@ -146,7 +147,15 @@ final class ShopProductPage
             'sku' => 'sample',
         ]];
         $addToCart = AddToCartViewModel::build($product, $variants, false, $this->urls, $currency);
-        $vm = ProductViewModel::fromRow($product, $variants, null, $this->urls, $addToCart, []);
+        $vm = ProductViewModel::fromRow(
+            $product,
+            $variants,
+            null,
+            $this->urls,
+            $addToCart,
+            [],
+            inclTaxNote: (new ShopTaxDisplay($this->context))->showsInclTaxNote(),
+        );
         return $this->vars($vm, null, null, 'sample-product');
     }
 

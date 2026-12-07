@@ -56,6 +56,11 @@ final class ProductViewModel
          * the cover does not resolve — templates then fall back to the plain `coverUrl`.
          */
         public readonly ?array $coverImage = null,
+        /**
+         * Tax-inclusive prices: "incl. tax" follows every price of this product — the workspace's
+         * prices include tax and its store charges tax ({@see \Thallo\Commerce\Shop\ShopTaxDisplay}).
+         */
+        public readonly bool $inclTaxNote = false,
     ) {
     }
 
@@ -79,6 +84,7 @@ final class ProductViewModel
         ?AddToCartViewModel $addToCart = null,
         array $gallery = [],
         ?array $coverImage = null,
+        bool $inclTaxNote = false,
     ): self {
         [$priceFrom, $currency] = self::cheapestActivePrice($variants);
         $count = (int) ($product['rating_count'] ?? 0);
@@ -107,6 +113,7 @@ final class ProductViewModel
             url: $urls->product((string) $product['slug']),
             addToCart: $addToCart,
             coverImage: $coverImage,
+            inclTaxNote: $inclTaxNote,
         );
     }
 
@@ -177,6 +184,7 @@ final class ProductViewModel
             'rating' => $this->rating,
             'url' => $this->url,
             'add_to_cart' => $this->addToCart?->toArray(),
+            'incl_tax_note' => $this->inclTaxNote,
         ];
     }
 }

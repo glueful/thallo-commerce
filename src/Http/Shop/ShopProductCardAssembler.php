@@ -11,6 +11,7 @@ use Glueful\Extensions\Commerce\Catalog\ProductMediaRepository;
 use Glueful\Extensions\Commerce\Catalog\TagRepository;
 use Glueful\Extensions\Commerce\Catalog\VariantRepository;
 use Glueful\Extensions\Commerce\Support\CommerceSettings;
+use Thallo\Commerce\Shop\ShopTaxDisplay;
 use Thallo\Commerce\Shop\ShopUrlGenerator;
 use Thallo\Commerce\Shop\ViewModels\AddToCartViewModel;
 use Thallo\Commerce\Shop\ViewModels\ProductCardViewModel;
@@ -74,6 +75,7 @@ final class ShopProductCardAssembler
         $primaryMedia = $this->media->primaryForProducts($this->context, $tenant, $productUuids);
         $coverUrls = $this->resolveCoverUrls($primaryMedia);
         $coverImages = $this->resolveCoverImages($primaryMedia);
+        $inclTaxNote = (new ShopTaxDisplay($this->context))->showsInclTaxNote();
         $currency = CommerceSettings::currency($this->context);
         $stocked = $this->stockedVariants($tenant, $variantsByProduct);
         $categories = $labels
@@ -112,6 +114,7 @@ final class ShopProductCardAssembler
                     $coverUrls[$uuid] ?? null,
                     $this->urls,
                     coverImage: isset($coverUrls[$uuid]) ? ($coverImages[$uuid] ?? null) : null,
+                    inclTaxNote: $inclTaxNote,
                 ),
                 isset($firstCategories[$uuid]) ? $firstCategories[$uuid]['name'] : null,
                 $addToCart,

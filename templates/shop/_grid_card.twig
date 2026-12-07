@@ -53,7 +53,7 @@
     {# The price has the last line to itself. #}
     {% if show.price and product.priceFormatted %}
     <span class="shop-grid__price{{ part.price }}">
-      <span class="shop-grid__price-current">{{ product.priceFormatted }}</span>
+      <span class="shop-grid__price-current">{{ product.priceFormatted }}</span>{% if product.inclTaxNote|default(false) %} <span class="shop-price__tax-note">incl. tax</span>{% endif %}
       {% if product.compareAtFormatted %}<s>{{ product.compareAtFormatted }}</s>{% endif %}
     </span>
     {% endif %}
