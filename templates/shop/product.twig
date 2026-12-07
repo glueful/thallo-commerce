@@ -95,7 +95,7 @@
     </p>
     {% if product.priceFormatted %}
       <p class="shop-product__price">
-        <span class="shop-product__price-current">{{ product.priceFormatted }}</span>{% if product.inclTaxNote|default(false) %} <span class="shop-price__tax-note">incl. tax</span>{% endif %}
+        <span class="shop-product__price-current">{{ product.priceFormatted }}</span>{{ product.inclTaxNote|default(false) ? ' <span class="shop-price__tax-note">incl. tax</span>' : '' }}
         {% if product.compareAtFormatted %}
           <s class="shop-product__price-compare">{{ product.compareAtFormatted }}</s>
         {% endif %}
