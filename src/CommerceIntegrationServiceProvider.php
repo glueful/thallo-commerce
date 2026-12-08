@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Thallo\Commerce;
 
+use Thallo\Commerce\Http\Middleware\DiscountActorNamesMiddleware;
+use Thallo\Commerce\Staff\ActorNameDirectory;
+use Thallo\Commerce\Staff\UserActorNameDirectory;
 use Thallo\Contracts\Capability\AvailabilityFingerprint;
 use Glueful\Extensions\DeclaresLoadOrder;
 use Glueful\Bootstrap\ApplicationContext;
@@ -261,6 +264,20 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
                 'class'    => CommerceMetaController::class,
                 'shared'   => true,
                 'autowire' => true,
+            ],
+            // Manual draft discounts design §5: who gave each discount, named on the Commerce
+            // admin mount. The alias sits on the concrete entry so the interface resolves to it.
+            UserActorNameDirectory::class => [
+                'class'    => UserActorNameDirectory::class,
+                'shared'   => true,
+                'autowire' => true,
+                'alias'    => [ActorNameDirectory::class],
+            ],
+            DiscountActorNamesMiddleware::class => [
+                'class'    => DiscountActorNamesMiddleware::class,
+                'shared'   => true,
+                'autowire' => true,
+                'alias'    => [DiscountActorNamesMiddleware::ALIAS],
             ],
             // Cost access (cost, barcode and scanning design §4): Commerce enforces on every
             // admin route; Thallo answers from View costs / Edit costs. Only the concrete is
