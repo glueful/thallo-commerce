@@ -85,7 +85,8 @@ final class ProductLinkController
      * deriving everything from the link row alone. Product accessibility is resolved
      * independently via {@see ProductLinkService::resolveProductSlug()} (the SAME
      * unknown/cross-tenant/tombstoned check {@see self::link()} uses), and `storefront_url` is
-     * always present for an accessible product regardless of link state.
+     * always present for an accessible product regardless of link state -- null while the
+     * workspace has no public address (no verified domain and no base domain).
      */
     #[ApiOperation(summary: 'Product link projection (by product uuid)', tags: ['Thallo Commerce'])]
     public function showByProduct(Request $request, string $productUuid): Response
@@ -99,7 +100,7 @@ final class ProductLinkController
 
         return Response::success([
             'product_uuid' => $productUuid,
-            'storefront_url' => $this->previewUrls->productUrl($this->context, $slug),
+            'storefront_url' => $this->storefrontUrl($slug),
             'link' => $row === null ? null : $this->toArray($row),
         ]);
     }
@@ -156,5 +157,15 @@ final class ProductLinkController
             'created_at' => isset($row['created_at']) ? (string) $row['created_at'] : null,
             'updated_at' => isset($row['updated_at']) ? (string) $row['updated_at'] : null,
         ];
+    }
+
+    /** The product's storefront URL, or null when the workspace has no public address to link to. */
+    private function storefrontUrl(string $slug): ?string
+    {
+        try {
+            return $this->previewUrls->productUrl($this->context, $slug);
+        } catch (\RuntimeException) {
+            return null;
+        }
     }
 }
