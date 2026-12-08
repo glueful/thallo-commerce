@@ -194,7 +194,8 @@ $router->group(
 AdminRouteCatalog::mount($router, AdminMountProfile::restricted(
     '/v1/admin/commerce',
     'thallo.commerce.admin.',
-    ['auth', 'tenant_profile:admin', 'tenant_bootstrap', 'admin_tenant_binding'],
+    // thallo_commerce_actor_names: names who gave each manual discount (manual draft discounts §5).
+    ['auth', 'tenant_profile:admin', 'tenant_bootstrap', 'admin_tenant_binding', 'thallo_commerce_actor_names'],
     ['view' => 'content_permission:commerce.view,commerce.manage', 'manage' => 'content_permission:commerce.manage'],
     AdminMountAllowlist::keys(),
 ));
