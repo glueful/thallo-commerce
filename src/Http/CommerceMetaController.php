@@ -89,6 +89,7 @@ final class CommerceMetaController
      *     email_available:bool,
      *     can_view_costs:bool,
      *     can_edit_costs:bool,
+     *     manual_discount_max_bps:int,
      * }
      */
     #[ApiOperation(
@@ -121,6 +122,10 @@ final class CommerceMetaController
             'email_available' => $this->email->isAvailable(),
             'can_view_costs' => $this->costs->canViewCost($this->context, $request),
             'can_edit_costs' => $this->costs->canEditCost($this->context, $request),
+            // The manual discount limit in force (store setting, else server config), in basis
+            // points; 10000 = no limit. Shown beside the fields only — a refusal always carries
+            // Commerce's own message, never this possibly stale value.
+            'manual_discount_max_bps' => CommerceSettings::draftManualDiscountMaxBps($this->context),
         ]);
     }
 }

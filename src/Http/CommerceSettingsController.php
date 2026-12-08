@@ -287,6 +287,8 @@ final class CommerceSettingsController
         $int = (int) $value;
         [$min, $max] = match ($key) {
             'commerce.tax.flat_rate_bps' => [0, 10000],
+            // 0 turns manual discounts off; 10000 is "no limit", stored explicitly.
+            'commerce.orders.draft_manual_discount_max_bps' => [0, 10000],
             'commerce.orders.expiry_minutes' => [5, 10080],
             'commerce.cart.ttl_days' => [1, 365],
             'commerce.reports.low_stock_threshold' => [0, 1000],
@@ -318,6 +320,8 @@ final class CommerceSettingsController
             'commerce.tax.prices_include_tax' => $this->boolEffective($key, false),
             'commerce.orders.number_format' => CommerceSettings::orderNumberFormat($this->context),
             'commerce.orders.expiry_minutes' => CommerceSettings::orderExpiryMinutes($this->context),
+            'commerce.orders.draft_manual_discount_max_bps' =>
+                CommerceSettings::draftManualDiscountMaxBps($this->context),
             'commerce.cart.ttl_days' => CommerceSettings::cartTtlDays($this->context),
             'commerce.reports.low_stock_threshold' => CommerceSettings::lowStockThreshold($this->context),
             // Self-computed (stored-valid ?? config) rather than CommerceSettings::downloadsUrlTtl —
@@ -349,6 +353,9 @@ final class CommerceSettingsController
             'commerce.tax.flat_rate_bps' => (int) config($this->context, $key, 0),
             'commerce.tax.prices_include_tax' => $this->configBool($key, false),
             'commerce.orders.expiry_minutes' => (int) config($this->context, $key, 60),
+            // Clamped exactly as Commerce clamps it, so "Server default: N%" is the value in force.
+            'commerce.orders.draft_manual_discount_max_bps' =>
+                max(0, min(10000, (int) config($this->context, $key, 10000))),
             'commerce.cart.ttl_days' => (int) config($this->context, $key, 30),
             'commerce.reports.low_stock_threshold' => (int) config($this->context, $key, 2),
             'commerce.downloads.url_ttl' => (int) config($this->context, $key, 300),
