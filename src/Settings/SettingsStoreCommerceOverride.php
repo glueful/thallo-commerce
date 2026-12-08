@@ -35,6 +35,10 @@ final class SettingsStoreCommerceOverride implements CommerceSettingsOverride
         'commerce.orders.expiry_minutes',
         'commerce.cart.ttl_days',
         'commerce.reports.low_stock_threshold',
+        // Manual discount limit (manual draft discounts design §2): the most of an order's
+        // merchandise staff may take off with manual discounts, in basis points. Commerce reads it
+        // through CommerceSettings::draftManualDiscountMaxBps (commerce ≥ 1.22); 10000 = no limit.
+        'commerce.orders.draft_manual_discount_max_bps',
         // Download link lifetime (spec §3.6, Downloads group): consulted by both signed-URL
         // producers via CommerceSettings::downloadsUrlTtl (commerce ≥ 1.7.0).
         'commerce.downloads.url_ttl',
