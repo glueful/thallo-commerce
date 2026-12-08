@@ -44,7 +44,8 @@ use function config;
  *
  * `shop_index_url` is the absolute, selected-workspace storefront index URL from the SAME
  * {@see StorefrontPreviewUrlBuilder} the product-link projection uses (Task 5/7) — no storefront
- * URL template is ever exposed to the client.
+ * URL template is ever exposed to the client. It is null while the workspace has no public address
+ * (no verified domain and no base domain), so the rest of the meta still answers.
  *
  * `can_attach_user` (admin-order-creation cycle 2, Task 12, design spec §2.3) is a CLOSED
  * conjunction of THREE independent gates, all required — a `false` from any one is a `false`
@@ -81,7 +82,7 @@ final class CommerceMetaController
      * @return array{
      *     currency:string,
      *     currency_exponent:int,
-     *     shop_index_url:string,
+     *     shop_index_url:string|null,
      *     low_stock_threshold:int,
      *     can_view:bool,
      *     can_manage:bool,
@@ -114,7 +115,7 @@ final class CommerceMetaController
         return Response::success([
             'currency' => $currency,
             'currency_exponent' => $exponent,
-            'shop_index_url' => $this->previewUrls->shopIndexUrl($this->context),
+            'shop_index_url' => $this->shopIndexUrl(),
             'low_stock_threshold' => CommerceSettings::lowStockThreshold($this->context),
             'can_view' => $this->authority->allows($request, ['commerce.view']),
             'can_manage' => $this->authority->allows($request, ['commerce.manage']),
@@ -127,5 +128,15 @@ final class CommerceMetaController
             // Commerce's own message, never this possibly stale value.
             'manual_discount_max_bps' => CommerceSettings::draftManualDiscountMaxBps($this->context),
         ]);
+    }
+
+    /** The storefront index URL, or null when the workspace has no public address to link to. */
+    private function shopIndexUrl(): ?string
+    {
+        try {
+            return $this->previewUrls->shopIndexUrl($this->context);
+        } catch (\RuntimeException) {
+            return null;
+        }
     }
 }
