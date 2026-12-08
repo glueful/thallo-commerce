@@ -98,6 +98,8 @@ final class AdminMountAllowlist
             'stock.adjust',
             // — Stock ledger, locations and transfers (glueful/commerce 1.15.0) —
             'stock.movements',
+            // Write-off totals by reason (glueful/commerce 1.20.0, stock history design).
+            'stock.write_offs',
             'stock.transfer',
             'stock.transfers.show',
             'locations.index',

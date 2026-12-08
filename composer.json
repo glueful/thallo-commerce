@@ -14,7 +14,7 @@
     "glueful/thallo-contracts": "self.version",
     "glueful/thallo-tenancy": "self.version",
     "glueful/extension-contracts": "*",
-    "glueful/commerce": "^1.19.0",
+    "glueful/commerce": "^1.22.0",
     "glueful/framework": "^1.71.0"
   },
   "suggest": {
