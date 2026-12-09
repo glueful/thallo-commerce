@@ -19,12 +19,13 @@
 } %}
 {% set title_tag = {h2: 'h2', h3: 'h3', h4: 'h4'}[data.title_tag|default('')] ?? 'h3' %}
 {# The Style tab's parts, the same on every card, styled here where the template lint sees them. A part
-   that takes custom values is each of its elements' whole attribute set (style_element() is markup, so
-   it reaches the card partial unescaped); the rest stay class suffixes. #}
-{% set part = {
+   that takes custom values is each of its elements' whole attribute set in `card_el` (style_element()
+   is markup, so it reaches the card partial unescaped). `part` keeps the class suffixes a card partial
+   written before `card_el` reads, taken from the same elements (`.classes`, `.attrs`), so an older
+   override of shop/_grid_card.twig keeps drawing every part. #}
+{% set card_el = {
   card: style_element('card', 'shop-grid__item'),
   details: style_element('details', 'shop-grid__body'),
-  title: style_classes('title'), price: style_classes('price'), meta: style_classes('meta'),
   badge_sale: style_element('badge', 'shop-grid__badge shop-grid__badge--sale'),
   badge_new: style_element('badge', 'shop-grid__badge shop-grid__badge--new'),
   buy_sold_out: style_element('button', 'shop-grid__buy shop-grid__buy--sold-out'),
@@ -36,6 +37,12 @@
     options: style_element('button', 'shop-grid__action shop-grid__action--options'),
     wishlist: style_element('wishlist', 'shop-grid__action shop-grid__action--wishlist'),
   },
+} %}
+{% set part = {
+  card: card_el.card.classes, card_attrs: card_el.card.attrs, image: card_el.tile.media.classes,
+  details: card_el.details.classes, title: style_classes('title'), price: style_classes('price'),
+  meta: style_classes('meta'), button: card_el.buy.classes, wishlist: card_el.tile.wishlist.classes,
+  badge: card_el.badge_sale.classes,
 } %}
 {% set badge = {
   show_sale: data.show_sale_badge ?? false, show_new: data.show_new_badge ?? false,
