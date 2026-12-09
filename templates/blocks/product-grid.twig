@@ -26,6 +26,9 @@
 {% set card_el = {
   card: style_element('card', 'shop-grid__item'),
   details: style_element('details', 'shop-grid__body'),
+  title: style_element('title', 'shop-grid__name-link'),
+  price: style_element('price', 'shop-grid__price'),
+  meta: style_element('meta', 'shop-grid__labels'),
   badge_sale: style_element('badge', 'shop-grid__badge shop-grid__badge--sale'),
   badge_new: style_element('badge', 'shop-grid__badge shop-grid__badge--new'),
   buy_sold_out: style_element('button', 'shop-grid__buy shop-grid__buy--sold-out'),
@@ -40,8 +43,8 @@
 } %}
 {% set part = {
   card: card_el.card.classes, card_attrs: card_el.card.attrs, image: card_el.tile.media.classes,
-  details: card_el.details.classes, title: style_classes('title'), price: style_classes('price'),
-  meta: style_classes('meta'), button: card_el.buy.classes, wishlist: card_el.tile.wishlist.classes,
+  details: card_el.details.classes, title: card_el.title.classes, price: card_el.price.classes,
+  meta: card_el.meta.classes, button: card_el.buy.classes, wishlist: card_el.tile.wishlist.classes,
   badge: card_el.badge_sale.classes,
 } %}
 {% set badge = {
