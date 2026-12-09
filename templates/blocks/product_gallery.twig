@@ -5,13 +5,13 @@
 {% set product = layout_context.product|default(null) %}
 {% set aspect = ({'4:3': null, '1:1': '1-1', 'natural': 'natural'}[data.aspect|default('4:3')] ?? null) %}
 {% if product and product.coverUrl %}
-<div class="thallo-block thallo-block-product_gallery shop-product__gallery{% if aspect %} shop-product__gallery--{{ aspect }}{% endif %}{{ style_classes('root') }}"{{ style_attrs('root') }} data-shop-gallery>
+<div{{ style_element('root', 'thallo-block thallo-block-product_gallery shop-product__gallery' ~ (aspect ? ' shop-product__gallery--' ~ aspect : '')) }} data-shop-gallery>
   {# Sized copies (WebP where the server encodes it); shop.js swaps all three on a thumb click. #}
   {%- set image = product.coverImage ?? null -%}
   {%- set sizes = '(max-width: 48rem) 100vw, 50vw' -%}
   {% if image and image.webp %}<picture class="thallo-picture"><source type="image/webp" srcset="{{ image.webp }}" sizes="{{ sizes }}" data-shop-cover-webp>{% endif -%}
   <img
-    class="shop-product__cover{{ style_classes('picture') }}"{{ style_attrs('picture') }}
+{{ style_element('picture', 'shop-product__cover') }}
     src="{{ image.src ?? product.coverUrl }}"
     {%- if image and image.srcset %} srcset="{{ image.srcset }}" sizes="{{ sizes }}"{% endif %}
     alt="{{ product.name }}"

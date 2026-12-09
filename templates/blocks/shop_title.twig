@@ -4,8 +4,8 @@
 {% set level = ({h1: 'h1', h2: 'h2', h3: 'h3', h4: 'h4'}[data.level|default('h1')] ?? 'h1') %}
 {% set category = layout_context.category|default(null) %}
 {% set total = layout_context.total|default(0) %}
-<div class="thallo-block thallo-block-shop_title shop-titlerow{{ style_classes('root') }}"{{ style_attrs('root') }}>
-  <{{ level }} class="shop-titlerow__heading{{ style_classes('heading') }}"{{ style_attrs('heading') }}>{{ category ? category.name : 'Shop' }}</{{ level }}>
+<div{{ style_element('root', 'thallo-block thallo-block-shop_title shop-titlerow') }}>
+  <{{ level }}{{ style_element('heading', 'shop-titlerow__heading') }}>{{ category ? category.name : 'Shop' }}</{{ level }}>
   {% if not data.hide_count|default(false) %}
   <span class="shop-titlerow__count">{{ total }} product{{ total == 1 ? '' : 's' }}</span>
   {% endif %}

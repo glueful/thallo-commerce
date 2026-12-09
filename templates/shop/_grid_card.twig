@@ -1,32 +1,31 @@
 {# _grid_card.twig — one Product grid card (product grid spec §3.1, §5, §6). Context: `product`
    (ProductGridCard::toArray()), `show` (the display toggles and cart_button, defaults applied), `title_tag`,
-   `badge` (show_sale, show_new, sale_text, new_text, position), `part` (the Style tab's part
-   classes — card, image, details, title, price, meta, button, wishlist, badge — and card_attrs, computed once by
-   product-grid.twig), repeated on every card. Without JavaScript every
+   `badge` (show_sale, show_new, sale_text, new_text, position), `part` (the Style tab's parts, computed
+   once by product-grid.twig: each element's whole attribute set where the part takes custom values —
+   card, details, badge_sale, badge_new, the buy buttons and the tile's elements — and class suffixes
+   for title, price and meta), repeated on every card. Without JavaScript every
    card is usable: links to the product, a real add-to-cart form, the heart stays hidden. #}
 {% set badge_markup %}
   {%- if (badge.show_sale and product.onSale) or (badge.show_new and product.isNew) -%}
   <span class="shop-grid__badges shop-grid__badges--{{ badge.position }}">
-    {%- if badge.show_sale and product.onSale %}<span class="shop-grid__badge shop-grid__badge--sale{{ part.badge }}">{{ badge.sale_text }}</span>{% endif -%}
-    {%- if badge.show_new and product.isNew %}<span class="shop-grid__badge shop-grid__badge--new{{ part.badge }}">{{ badge.new_text }}</span>{% endif -%}
+    {%- if badge.show_sale and product.onSale %}<span{{ part.badge_sale }}>{{ badge.sale_text }}</span>{% endif -%}
+    {%- if badge.show_new and product.isNew %}<span{{ part.badge_new }}>{{ badge.new_text }}</span>{% endif -%}
   </span>
   {%- endif -%}
 {% endset %}
-<li class="shop-grid__item{{ part.card }}"{{ part.card_attrs }}>
+<li{{ part.card }}>
   {% include 'shop/_product_tile.twig' with {
     show_tag: false,
     no_media: not show.image,
     link_media: true,
     media_link_named: not show.title,
-    media_class: part.image,
-    action_class: part.button,
-    wishlist_class: part.wishlist,
+    el: part.tile,
     show_actions: (show.add_to_cart and not show.cart_button) or show.wishlist,
     show_cart: show.add_to_cart and not show.cart_button,
     show_wishlist: show.wishlist,
     badges: badge_markup,
   } %}
-  <span class="shop-grid__body{{ part.details }}">
+  <span{{ part.details }}>
     {% if show.title %}
     {# The Title part sits on the anchor: pointer hover and keyboard focus (:focus-visible) both
        land there, and so does the stage's forced preview. #}
@@ -62,15 +61,15 @@
     {% if show.add_to_cart and show.cart_button %}
     <span class="shop-grid__buy-row">
       {% if not product.inStock %}
-    <button class="shop-grid__buy shop-grid__buy--sold-out{{ part.button }}" type="button" disabled>Sold out</button>
+    <button{{ part.buy_sold_out }} type="button" disabled>Sold out</button>
       {% elseif product.cartMode == 'direct' %}
     <form class="shop-grid__buy-form" method="post" action="/_shop/cart/add">
       <input type="hidden" name="variant_uuid" value="{{ product.directVariantUuid }}">
       <input type="hidden" name="quantity" value="1">
-      <button class="shop-grid__buy{{ part.button }}" type="submit" aria-label="Add {{ product.name }} to cart">Add to cart</button>
+      <button{{ part.buy }} type="submit" aria-label="Add {{ product.name }} to cart">Add to cart</button>
     </form>
       {% else %}
-    <a class="shop-grid__buy shop-grid__buy--options{{ part.button }}" href="{{ product.url }}">Choose options</a>
+    <a{{ part.buy_options }} href="{{ product.url }}">Choose options</a>
       {% endif %}
     </span>
     {% endif %}
