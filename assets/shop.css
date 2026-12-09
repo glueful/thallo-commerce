@@ -870,13 +870,18 @@
 }
 /* Product grid cards (product grid spec §3.1, §5–§7): the name is a heading holding the link; the
    categories and tags wrap onto further lines rather than overflow. Theme layer — authored part
-   styles (@layer settings) win over all of it. */
+   styles (@layer settings) win over all of it. The link is the heading's whole line, clipped with
+   the heading's ellipsis, so the Title part's own line height sets that line even when it is
+   tighter than the card's. */
 .thallo-block-product-grid .shop-grid__name {
   margin: 0;
   font: inherit;
   font-weight: 600;
 }
 .thallo-block-product-grid .shop-grid__name-link {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: inherit;
   text-decoration: none;
 }
