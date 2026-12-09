@@ -180,6 +180,7 @@
   box-sizing: border-box;
   border-radius: 0.75rem;
   background: color-mix(in srgb, currentColor 6%, transparent);
+  --t-surface-default: color-mix(in srgb, currentColor 6%, transparent);
 }
 .shop-product__thumbs {
   display: flex;
@@ -192,6 +193,7 @@
   border: 2px solid transparent;
   border-radius: 0.625rem;
   background: color-mix(in srgb, currentColor 6%, transparent);
+  --t-surface-default: color-mix(in srgb, currentColor 6%, transparent);
   cursor: pointer;
   flex: none;
   line-height: 0;
@@ -288,6 +290,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -319,6 +322,7 @@
   padding: 0;
   border: 0;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
   font-size: 1.125rem;
@@ -336,6 +340,7 @@
   padding: 0.625rem 0;
   border: 0;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
   font-weight: 600;
@@ -355,6 +360,7 @@
   border-radius: 999px;
   /* Themes override --shop-accent (and the label color) to brand this. */
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -375,6 +381,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 50%;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   cursor: pointer;
 }
@@ -391,6 +398,7 @@
 .shop-product__wishlist[aria-pressed="true"] {
   border-color: var(--shop-accent, #16211c);
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
 }
 
@@ -447,6 +455,7 @@
 }
 .shop-rail__chip--active {
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   border-color: var(--shop-accent, #16211c);
   color: #fff;
 }
@@ -470,6 +479,7 @@
   display: block;
   border-radius: 0.75rem;
   background: color-mix(in srgb, currentColor 5%, transparent);
+  --t-surface-default: color-mix(in srgb, currentColor 5%, transparent);
   overflow: hidden;
 }
 .shop-grid__image {
@@ -495,6 +505,7 @@
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   background: #fff;
+  --t-surface-default: #fff;
   color: color-mix(in srgb, currentColor 65%, transparent);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -584,11 +595,13 @@
 .shop-grid__action--cart,
 .shop-grid__action--options {
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   text-decoration: none;
 }
 .shop-grid__action--wishlist {
   background: #fff;
+  --t-surface-default: #fff;
   color: #16211c;
 }
 /* Saved (storefront-v1 spec §5): the heart fills. aria-pressed stays the semantic source
@@ -597,6 +610,7 @@
    its buttons open (that read as "hover is broken"). */
 .shop-grid__action--wishlist[aria-pressed="true"] {
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
 }
 .shop-grid__action:hover {
@@ -734,6 +748,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -758,6 +773,7 @@
   padding: 0 0.3125rem;
   border-radius: 999px;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -776,6 +792,7 @@
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 0.75rem;
   background: Canvas;
+  --t-surface-default: Canvas;
   color: CanvasText;
   box-shadow: 0 0.75rem 2rem -0.75rem color-mix(in srgb, CanvasText 35%, transparent);
   text-align: left;
@@ -821,6 +838,7 @@
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-weight: 600;
   text-align: center;
@@ -916,6 +934,7 @@
   border: 1px solid var(--shop-accent, #16211c);
   border-radius: 999px;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font: inherit;
   font-size: 0.875rem;
@@ -927,11 +946,13 @@
 }
 :is(.thallo-block-product-grid, .thallo-block-product_add_to_cart) .shop-grid__buy--options {
   background: transparent;
+  --t-surface-default: transparent;
   color: var(--shop-accent, #16211c);
 }
 :is(.thallo-block-product-grid, .thallo-block-product_add_to_cart) .shop-grid__buy--sold-out {
   border-color: transparent;
   background: color-mix(in srgb, currentColor 8%, transparent);
+  --t-surface-default: color-mix(in srgb, currentColor 8%, transparent);
   color: color-mix(in srgb, currentColor 55%, transparent);
   cursor: default;
 }
@@ -953,6 +974,7 @@
    Image part's background fills the frame. */
 :is(.thallo-block-product-grid, .thallo-block-product_tile) .shop-grid__media {
   background: transparent;
+  --t-surface-default: transparent;
 }
 .shop-grid__labels {
   display: flex;
@@ -978,6 +1000,7 @@
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1065,6 +1088,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -1074,6 +1098,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -1082,6 +1107,7 @@
   border: 0;
   border-radius: 0.5rem;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -1157,6 +1183,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -1167,6 +1194,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -1204,6 +1232,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -1251,6 +1280,7 @@
   padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -1350,6 +1380,7 @@
   border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   border-radius: 0.5rem;
   background: transparent;
+  --t-surface-default: transparent;
   color: inherit;
   font: inherit;
 }
@@ -1359,6 +1390,7 @@
   border: 0;
   border-radius: 0.5rem;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -1393,6 +1425,7 @@
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
   background: color-mix(in srgb, currentColor 3%, transparent);
+  --t-surface-default: color-mix(in srgb, currentColor 3%, transparent);
   /* Single-column (narrow container): the summary reads first, the form follows. */
   order: -1;
 }
@@ -1488,6 +1521,7 @@
 }
 .shop-checkout__update {
   background: transparent !important;
+  --t-surface-default: transparent;
   color: inherit !important;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent) !important;
 }
@@ -1585,6 +1619,7 @@
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -1633,6 +1668,7 @@
   padding: 0 0.3125rem;
   border-radius: 999px;
   background: var(--shop-accent, #16211c);
+  --t-surface-default: var(--shop-accent, #16211c);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;
