@@ -5,7 +5,8 @@
    (each element's whole attribute set where the part takes custom values — card, details, badge_sale,
    badge_new, title, price, meta, the buy buttons and the tile's elements), computed once by
    product-grid.twig and repeated on every card. Without `card_el` (a grid template written before
-   it) the card draws from `part` as it always did. Without JavaScript every card is usable: links
+   it) the card draws from `part` as it always did; so do the title, price and meta without their
+   own `card_el` entries (a grid template from before they took custom values). Without JavaScript every card is usable: links
    to the product, a real add-to-cart form, the heart stays hidden. #}
 {% set badge_markup %}
   {%- if (badge.show_sale and product.onSale) or (badge.show_new and product.isNew) -%}
@@ -34,7 +35,7 @@
     {% if show.title %}
     {# The Title part sits on the anchor: pointer hover and keyboard focus (:focus-visible) both
        land there, and so does the stage's forced preview. #}
-    <{{ title_tag }} class="shop-grid__name"><a{% if card_el ?? null %}{{ card_el.title }}{% else %} class="shop-grid__name-link{{ part.title }}"{% endif %} href="{{ product.url }}">{{ product.name }}</a></{{ title_tag }}>
+    <{{ title_tag }} class="shop-grid__name"><a{% if card_el.title ?? null %}{{ card_el.title }}{% else %} class="shop-grid__name-link{{ part.title }}"{% endif %} href="{{ product.url }}">{{ product.name }}</a></{{ title_tag }}>
     {% endif %}
     {# The rating sits under the name, and only once the product has a review: "0.0 (0)" on every
        new product reads as "nobody rated this". #}
@@ -49,14 +50,14 @@
     </span>
     {% endif %}
     {% if (show.categories and product.categories is not empty) or (show.tags and product.tags is not empty) %}
-    <span{% if card_el ?? null %}{{ card_el.meta }}{% else %} class="shop-grid__labels{{ part.meta }}"{% endif %}>
+    <span{% if card_el.meta ?? null %}{{ card_el.meta }}{% else %} class="shop-grid__labels{{ part.meta }}"{% endif %}>
       {%- if show.categories %}{% for c in product.categories %}<span class="shop-grid__label shop-grid__label--category">{{ c.name }}</span>{% endfor %}{% endif -%}
       {%- if show.tags %}{% for t in product.tags %}<span class="shop-grid__label shop-grid__label--tag">{{ t.name }}</span>{% endfor %}{% endif -%}
     </span>
     {% endif %}
     {# The price has the last line to itself. #}
     {% if show.price and product.priceFormatted %}
-    <span{% if card_el ?? null %}{{ card_el.price }}{% else %} class="shop-grid__price{{ part.price }}"{% endif %}>
+    <span{% if card_el.price ?? null %}{{ card_el.price }}{% else %} class="shop-grid__price{{ part.price }}"{% endif %}>
       <span class="shop-grid__price-current">{{ product.priceFormatted }}</span>{{ product.inclTaxNote|default(false) ? ' <span class="shop-price__tax-note">incl. tax</span>' : '' }}
       {% if product.compareAtFormatted %}<s>{{ product.compareAtFormatted }}</s>{% endif %}
     </span>
