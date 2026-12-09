@@ -18,12 +18,24 @@
   cart_button: data.add_to_cart_style|default('') == 'button',
 } %}
 {% set title_tag = {h2: 'h2', h3: 'h3', h4: 'h4'}[data.title_tag|default('')] ?? 'h3' %}
-{# The Style tab's parts, the same on every card, styled here where the template lint sees them. #}
+{# The Style tab's parts, the same on every card, styled here where the template lint sees them. A part
+   that takes custom values is each of its elements' whole attribute set (style_element() is markup, so
+   it reaches the card partial unescaped); the rest stay class suffixes. #}
 {% set part = {
-  card: style_classes('card'), card_attrs: style_attrs('card'), image: style_classes('image'),
-  details: style_classes('details'), title: style_classes('title'), price: style_classes('price'),
-  meta: style_classes('meta'), button: style_classes('button'), wishlist: style_classes('wishlist'),
-  badge: style_classes('badge'),
+  card: style_element('card', 'shop-grid__item'),
+  details: style_element('details', 'shop-grid__body'),
+  title: style_classes('title'), price: style_classes('price'), meta: style_classes('meta'),
+  badge_sale: style_element('badge', 'shop-grid__badge shop-grid__badge--sale'),
+  badge_new: style_element('badge', 'shop-grid__badge shop-grid__badge--new'),
+  buy_sold_out: style_element('button', 'shop-grid__buy shop-grid__buy--sold-out'),
+  buy: style_element('button', 'shop-grid__buy'),
+  buy_options: style_element('button', 'shop-grid__buy shop-grid__buy--options'),
+  tile: {
+    media: style_element('image', 'shop-grid__media'),
+    cart: style_element('button', 'shop-grid__action shop-grid__action--cart'),
+    options: style_element('button', 'shop-grid__action shop-grid__action--options'),
+    wishlist: style_element('wishlist', 'shop-grid__action shop-grid__action--wishlist'),
+  },
 } %}
 {% set badge = {
   show_sale: data.show_sale_badge ?? false, show_new: data.show_new_badge ?? false,
@@ -33,12 +45,12 @@
 } %}
 {% set cards = grid ? grid.cards : [] %}
 {% set wishlist_scope = is_canvas() ? null : shop_wishlist_scope() %}
-<div class="thallo-block thallo-block-product-grid{{ pick.columns }}{{ pick.card }}{{ pick.ratio }}{{ pick.fit }}{{ pick.zoom }}{% if cards is empty %} thallo-block-product-grid--empty{% endif %}{{ style_classes('root') }}"{{ style_attrs('root') }}
+<div{{ style_element('root', 'thallo-block thallo-block-product-grid' ~ (pick.columns) ~ (pick.card) ~ (pick.ratio) ~ (pick.fit) ~ (pick.zoom) ~ (cards is empty ? ' thallo-block-product-grid--empty' : '')) }}
      {%- if wishlist_scope %} data-shop-scope="{{ wishlist_scope }}"{% endif %}>
   {% if cards is empty %}
     {% if is_canvas() %}<p class="thallo-block-product-grid__empty thallo-field-empty">Product grid — no products match</p>{% endif %}
   {% else %}
-  <ul class="thallo-block-product-grid__items{{ style_classes('items') }}"{{ style_attrs('items') }}>
+  <ul{{ style_element('items', 'thallo-block-product-grid__items') }}>
     {% for product in cards %}{% include 'shop/_grid_card.twig' %}{% endfor %}
   </ul>
   {% endif %}

@@ -13,12 +13,12 @@
    named placeholder — the product it shows, or "choose a product" — that keeps the block's authored
    styling (width, spacing, placement, style classes) and stays selectable. #}
 {% set label = shop_block_product_label(slug, entry_uuid) %}
-<div class="thallo-block thallo-block-featured-product thallo-field-empty{{ style_classes('root') }}"{{ style_attrs('root') }}>Featured product — {{ label ?: 'choose a product' }}</div>
+<div{{ style_element('root', 'thallo-block thallo-block-featured-product thallo-field-empty') }}>Featured product — {{ label ?: 'choose a product' }}</div>
 {% elseif slug != '' or entry_uuid != '' %}
 {# The site: no product can be found with neither a slug nor an entry (a block outside an entry), so
    nothing renders then. Otherwise the shell — shop.js hides it when the endpoint finds no product. #}
 {% set wishlist_scope = shop_wishlist_scope() %}
-<div class="thallo-block thallo-block-featured-product{{ style_classes('root') }}"{{ style_attrs('root') }} data-shop-block="featured-product"
+<div{{ style_element('root', 'thallo-block thallo-block-featured-product') }} data-shop-block="featured-product"
      {%- if wishlist_scope %} data-shop-scope="{{ wishlist_scope }}"{% endif %}
      data-product-slug="{{ data.product_slug|default('') }}"
      data-entry-uuid="{{ entry.uuid|default('') }}">

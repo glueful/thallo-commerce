@@ -7,16 +7,19 @@
    image links to the product; `media_link_named` makes that link focusable and named, for a card
    without a title), `no_media`, `media_class` / `action_class` / `wishlist_class` / `tag_class` (part
    classes), `show_cart`, `show_wishlist`, and `badges` (markup placed first in the tile); the Product
-   tile block passes the same. Indented as it sits in the
-   card, so the card's markup is unchanged. #}
-<div class="shop-grid__tile{{ tile_class|default('') }}{% if no_media|default(false) %} shop-grid__tile--no-media{% endif %}"{{ tile_attrs|default('') }}>{{ badges|default('') }}
+   tile block passes the same. A styled caller passes `el` instead: each element's whole attribute set
+   from style_element() — `tile`, `media`, `tag`, `cart`, `options`, `wishlist` — so its custom style
+   values arrive with their classes (custom style values spec §3.4); a missing entry falls back to the
+   class hooks above. Indented as it sits in the card, so the card's markup is unchanged. #}
+{% set el = el ?? {} %}
+<div{% if el.tile ?? null %}{{ el.tile }}{% else %} class="shop-grid__tile{{ tile_class|default('') }}{% if no_media|default(false) %} shop-grid__tile--no-media{% endif %}"{{ tile_attrs|default('') }}{% endif %}>{{ badges|default('') }}
     {%~ if not no_media|default(false) %}
     {%~ if link_media|default(false) and media_link_named|default(false) %}
     <a class="shop-grid__media-link" href="{{ product.url }}" aria-label="{{ product.name }}">
     {%~ elseif link_media|default(false) %}
     <a class="shop-grid__media-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
     {%~ endif %}
-    <span class="shop-grid__media{{ media_class|default('') }}">
+    <span{% if el.media ?? null %}{{ el.media }}{% else %} class="shop-grid__media{{ media_class|default('') }}"{% endif %}>
       {% if product.coverUrl %}
         {# Sized copies (WebP where the server encodes it): a card is a phone's width, or about a
            quarter of a desktop row — never the full upload. #}
@@ -36,7 +39,7 @@
     {%~ endif %}
     {%~ endif %}
     {% if product.categoryName and (show_tag ?? true) %}
-      <span class="shop-grid__tag{{ tag_class|default('') }}">{{ product.categoryName }}</span>
+      <span{% if el.tag ?? null %}{{ el.tag }}{% else %} class="shop-grid__tag{{ tag_class|default('') }}"{% endif %}>{{ product.categoryName }}</span>
     {% endif %}
     {%~ if (show_actions ?? true) %}
     <div class="shop-grid__actions">
@@ -44,7 +47,7 @@
         <form class="shop-grid__cart-form" method="post" action="/_shop/cart/add">
           <input type="hidden" name="variant_uuid" value="{{ product.directVariantUuid }}">
           <input type="hidden" name="quantity" value="1">
-          <button class="shop-grid__action shop-grid__action--cart{{ action_class|default('') }}" type="submit"
+          <button{% if el.cart ?? null %}{{ el.cart }}{% else %} class="shop-grid__action shop-grid__action--cart{{ action_class|default('') }}"{% endif %} type="submit"
                   aria-label="Add {{ product.name }} to cart">
             {# The SAME shopping-bag glyph the header mini-cart uses. #}
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -57,7 +60,7 @@
           </button>
         </form>
       {% else %}
-        <a class="shop-grid__action shop-grid__action--options{{ action_class|default('') }}" href="{{ product.url }}"
+        <a{% if el.options ?? null %}{{ el.options }}{% else %} class="shop-grid__action shop-grid__action--options{{ action_class|default('') }}"{% endif %} href="{{ product.url }}"
            aria-label="View options for {{ product.name }}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
             <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
@@ -65,7 +68,7 @@
         </a>
       {% endif %}
       {%~ if show_wishlist ?? true %}
-      <button class="shop-grid__action shop-grid__action--wishlist{{ wishlist_class|default('') }}" type="button"
+      <button{% if el.wishlist ?? null %}{{ el.wishlist }}{% else %} class="shop-grid__action shop-grid__action--wishlist{{ wishlist_class|default('') }}"{% endif %} type="button"
               hidden data-shop-wishlist-toggle data-product-uuid="{{ product.uuid }}" aria-pressed="false"
               aria-label="Save {{ product.name }} to wishlist">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">

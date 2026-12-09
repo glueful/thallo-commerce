@@ -3,7 +3,7 @@
    stage and their depth is their own. A product with no linked story renders nothing. #}
 {% set story = layout_context.enrichment_html|default(null) %}
 {% if story is not empty %}
-<div class="thallo-block thallo-block-product_story shop-product__enrichment{{ style_classes('root') }}"{{ style_attrs('root') }}>{{ story }}</div>
+<div{{ style_element('root', 'thallo-block thallo-block-product_story shop-product__enrichment') }}>{{ story }}</div>
 {% elseif layout_context.product|default(null) and is_canvas() %}
 <div class="thallo-block thallo-block-product_story thallo-field-empty">Product story — this product has no linked story</div>
 {% endif %}

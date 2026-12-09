@@ -5,5 +5,5 @@
 {% set level = ({h1: 'h1', h2: 'h2', h3: 'h3', h4: 'h4'}[data.level|default('h1')] ?? 'h1') %}
 {% set part = item|default(null) is not null ? 'shop-grid__name' : 'shop-product__name' %}
 {% if product %}
-<{{ level }} class="thallo-block thallo-block-product_name {{ part }}{{ style_classes('root') }}"{{ style_attrs('root') }}>{% if data.link|default(false) %}<a href="{{ product.url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</{{ level }}>
+<{{ level }}{{ style_element('root', 'thallo-block thallo-block-product_name ' ~ (part)) }}>{% if data.link|default(false) %}<a href="{{ product.url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</{{ level }}>
 {% endif %}

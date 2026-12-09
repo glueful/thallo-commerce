@@ -7,12 +7,6 @@
    the quick add, the heart, the chip and the badges apart. It reads the card's product, so it has
    something to show only inside a card. #}
 {% set product = layout_context.product|default(null) %}
-{% set root_class = style_classes('root') %}
-{# The Style tab's parts, styled here where the template lint sees them. #}
-{% set part = {
-  image: style_classes('image'), quick_add: style_classes('quick_add'), wishlist: style_classes('wishlist'),
-  chip: style_classes('chip'), badge: style_classes('badge'),
-} %}
 {% if product %}
 {% set pick = {
   ratio: {portrait: ' thallo-block-product_tile--image-portrait', landscape: ' thallo-block-product_tile--image-landscape'}[data.image_ratio|default('')] ?? '',
@@ -35,25 +29,27 @@
 {% set badges %}
   {%- if badge.sale or badge.new -%}
   <span class="shop-grid__badges shop-grid__badges--{{ badge.position }}">
-    {%- if badge.sale %}<span class="shop-grid__badge shop-grid__badge--sale{{ part.badge }}">{{ badge.sale_text }}</span>{% endif -%}
-    {%- if badge.new %}<span class="shop-grid__badge shop-grid__badge--new{{ part.badge }}">{{ badge.new_text }}</span>{% endif -%}
+    {%- if badge.sale %}<span{{ style_element('badge', 'shop-grid__badge shop-grid__badge--sale') }}>{{ badge.sale_text }}</span>{% endif -%}
+    {%- if badge.new %}<span{{ style_element('badge', 'shop-grid__badge shop-grid__badge--new') }}>{{ badge.new_text }}</span>{% endif -%}
   </span>
   {%- endif -%}
 {% endset %}
-{# Captured as markup: an attribute string handed on as a plain value would be escaped again. #}
-{% set tile_attrs %}{{ style_attrs('root') }}{% endset %}
+{# The Style tab's root and parts go in as `el`, each element's whole attribute set (style_element() is
+   markup, so it reaches the partial unescaped), styled here where the template lint sees them. #}
 {% include 'shop/_product_tile.twig' with {
   product: product,
   show_tag: not data.hide_tag|default(false),
   show_actions: show_cart or show_wishlist,
   show_cart: show_cart,
   show_wishlist: show_wishlist,
-  media_class: part.image,
-  action_class: part.quick_add,
-  wishlist_class: part.wishlist,
-  tag_class: part.chip,
   badges: badges,
-  tile_class: ' thallo-block thallo-block-product_tile' ~ pick.ratio ~ pick.fit ~ pick.zoom ~ root_class,
-  tile_attrs: tile_attrs,
+  el: {
+    tile: style_element('root', 'shop-grid__tile thallo-block thallo-block-product_tile' ~ pick.ratio ~ pick.fit ~ pick.zoom),
+    media: style_element('image', 'shop-grid__media'),
+    tag: style_element('chip', 'shop-grid__tag'),
+    cart: style_element('quick_add', 'shop-grid__action shop-grid__action--cart'),
+    options: style_element('quick_add', 'shop-grid__action shop-grid__action--options'),
+    wishlist: style_element('wishlist', 'shop-grid__action shop-grid__action--wishlist'),
+  },
 } only %}
 {% endif %}

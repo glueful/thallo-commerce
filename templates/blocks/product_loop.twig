@@ -7,17 +7,15 @@
    editable. The Card part styles every card, and `card_hover` lifts or shadows one under the pointer,
    as the Product grid's. #}
 {% set products = layout_context.products|default([]) %}
-{% set root_class = style_classes('root') %}
-{% set cards_class = style_classes('cards') %}
-{# The Card part, on every card; the hover effect lifts or shadows the card under the pointer. #}
-{% set card_class = style_classes('card') %}
+{# The Card part, on every card (its whole attribute set, so its custom values come too); the hover
+   effect lifts or shadows the card under the pointer. #}
 {% set hover = {lift: ' thallo-block-product_loop--card-lift', shadow: ' thallo-block-product_loop--card-shadow'}[data.card_hover|default('')] ?? '' %}
 {% set empty = data.empty_text|default('') != '' ? data.empty_text
   : (layout_context.category|default(null) ? 'No products in this category yet.' : 'No products yet.') %}
-<div class="thallo-block thallo-block-product_loop{{ hover }}{{ root_class }}"{{ style_attrs('root') }}>
-  <ul class="thallo-block-product_loop__cards shop-grid{{ cards_class }}"{{ style_attrs('cards') }}>
+<div{{ style_element('root', 'thallo-block thallo-block-product_loop' ~ hover) }}>
+  <ul{{ style_element('cards', 'thallo-block-product_loop__cards shop-grid') }}>
     {%- if products is empty and not is_canvas() %}
     <li class="empty">{{ empty }}</li>
-    {%- else %}{{ loop_cards(data.card|default([]), products, 'product', 'card', 'shop-grid__item' ~ card_class) }}{% endif %}
+    {%- else %}{{ loop_cards(data.card|default([]), products, 'product', 'card', style_element('card', 'thallo-loop-card shop-grid__item')) }}{% endif %}
   </ul>
 </div>

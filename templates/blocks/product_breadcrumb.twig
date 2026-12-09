@@ -3,7 +3,7 @@
 {% set product = layout_context.product|default(null) %}
 {% set category = data.hide_category|default(false) ? null : layout_context.breadcrumb_category|default(null) %}
 {% if product %}
-<nav class="thallo-block thallo-block-product_breadcrumb shop-product__breadcrumb{{ style_classes('root') }}"{{ style_attrs('root') }} aria-label="Breadcrumb">
+<nav{{ style_element('root', 'thallo-block thallo-block-product_breadcrumb shop-product__breadcrumb') }} aria-label="Breadcrumb">
   <a href="{{ layout_context.shop_index|default('/shop') }}">Shop</a>
   <span aria-hidden="true">/</span>
   {% if category %}

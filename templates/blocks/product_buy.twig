@@ -4,7 +4,7 @@
    through shop/_product_buy.twig. Every product layout holds exactly one. #}
 {% set product = layout_context.product|default(null) %}
 {% if product %}
-<div class="thallo-block thallo-block-product_buy{{ style_classes('root') }}"{{ style_attrs('root') }}>
+<div{{ style_element('root', 'thallo-block thallo-block-product_buy') }}>
 {% include 'shop/_product_buy.twig' with {
   product: product,
   show_wishlist: not (data.hide_wishlist|default(false)),
