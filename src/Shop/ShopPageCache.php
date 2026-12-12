@@ -62,7 +62,8 @@ final class ShopPageCache implements RouteMiddleware
     public function __construct(
         private readonly CacheStore $cache,
         private readonly CommerceTenantResolution $tenants,
-        private readonly string $theme,
+        /** The active theme's name, or what gives it when a worker's next job may have another. */
+        private readonly string|\Closure $theme,
         /** Validated accent-neutral fingerprint (mirrors RenderPageCache's identity). */
         /** Evaluated per request: the key names the style class snapshot the request renders from. */
         private readonly \Closure $appearance,
@@ -266,9 +267,10 @@ final class ShopPageCache implements RouteMiddleware
         ?string $surface = null,
         ?string $generation = null,
     ): string {
+        $theme = is_string($this->theme) ? $this->theme : ($this->theme)();
         $appearance = ($this->appearance)();
         $layout = $surface !== null && $generation !== null ? "{$surface}g{$generation}:" : '';
-        return "shop:{$tenant}:{$locale}:{$this->theme}:{$appearance}:{$page}:{$layout}"
+        return "shop:{$tenant}:{$locale}:{$theme}:{$appearance}:{$page}:{$layout}"
             . rawurlencode(RenderPageCache::normalizePath($path));
     }
 

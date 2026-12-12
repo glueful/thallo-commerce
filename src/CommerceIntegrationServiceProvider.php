@@ -1106,10 +1106,12 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             ? $container->get(AvailabilityFingerprint::class)
             : null;
 
+        $theme = $container->get(ThemeLocator::class);
+
         return new ShopPageCache(
             $container->get(CacheStore::class),
             $container->get(CommerceTenantResolution::class),
-            $container->get(ThemeLocator::class)->activePaths()['name'],
+            static fn (): string => $theme->activePaths()['name'],
             static fn (): string => $appearance->fingerprint()
                 . ($availability !== null ? '-a' . $availability->current() : ''),
             (bool) config($context, 'thallo-commerce.shop_cache.enabled', true),
