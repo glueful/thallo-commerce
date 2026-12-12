@@ -1372,6 +1372,8 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             // notification pipeline. Both are soft-gated on the email/notification services
             // actually being bound, so an install without glueful/email-notification boots clean.
             $this->registerOrderEmails($context);
+        } else {
+            $this->registerSwitchedOffShopTemplatePaths($context);
         }
 
         // The reconcile sweep + diagnostics commands are maintenance/read-only surfaces too, for
@@ -2049,6 +2051,19 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             $tenants,
             new \Glueful\Extensions\Commerce\Catalog\TagRepository(),
         ));
+    }
+
+    /**
+     * While Commerce is off its templates are no part of the site, but a theme may hold changed copies of
+     * them, which need the others. Checking the theme has to know that those are not missing.
+     */
+    private function registerSwitchedOffShopTemplatePaths(ApplicationContext $context): void
+    {
+        $container = $context->getContainer();
+        if ($container->has(RenderContributionRegistry::class)) {
+            $container->get(RenderContributionRegistry::class)
+                ->registerSwitchedOffTemplatePaths(new ShopTemplatePathContributor(), 'Commerce');
+        }
     }
 
     /**
