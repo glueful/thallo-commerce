@@ -1211,13 +1211,18 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
         );
     }
 
-    /** Soft-resolves {@see TenantAdopter} (Commerce's provider may be inactive, design spec §3). */
+    /**
+     * {@see TenantAdopter} needs nothing of Commerce's provider, which may be inactive: the rows of a
+     * store whose extension was switched off are adopted as well, or the store would come back empty.
+     */
     public static function makeCommerceAdoptionContributor(
         ContainerInterface $container,
     ): CommerceAdoptionContributor {
         return new CommerceAdoptionContributor(
             $container->get(Connection::class),
-            $container->has(TenantAdopter::class) ? $container->get(TenantAdopter::class) : null,
+            class_exists(TenantAdopter::class) ? new TenantAdopter() : null,
+            $container->get(SystemFlags::class),
+            $container->has(TenantAdopter::class),
         );
     }
 

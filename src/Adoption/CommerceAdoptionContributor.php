@@ -6,9 +6,13 @@ namespace Thallo\Commerce\Adoption;
 
 use Glueful\Bootstrap\ApplicationContext;
 use Glueful\Database\Connection;
+use Glueful\Database\Exceptions\DatabaseException;
 use Glueful\Extensions\Commerce\Support\DiagnosticsReport;
 use Glueful\Extensions\Commerce\Tenancy\TenantAdopter;
 use Thallo\Tenancy\Adoption\AdoptionContributor;
+use Thallo\Tenancy\Adoption\AdoptionRefusedException;
+use Thallo\Tenancy\Adoption\AdoptsLate;
+use Thallo\Tenancy\System\SystemFlags;
 
 /**
  * Commerce-Slice-1 Task 10: the pack's {@see AdoptionContributor} (design spec §8.1). Runs
@@ -38,7 +42,7 @@ use Thallo\Tenancy\Adoption\AdoptionContributor;
  * instead of throwing. No additional "skip when zero sentinel rows remain" guard is needed on
  * top of that — the app's `PurgeAdoptionTest` suite proves this with a real second invocation.
  */
-final class CommerceAdoptionContributor implements AdoptionContributor
+final class CommerceAdoptionContributor implements AdoptsLate
 {
     public const ID = 'thallo.commerce';
 
@@ -70,9 +74,12 @@ final class CommerceAdoptionContributor implements AdoptionContributor
         'thallo_commerce_checkout_attempts',
     ];
 
+    /** @param bool $active whether Commerce's own extension is on in this process */
     public function __construct(
         private readonly Connection $connection,
         private readonly ?TenantAdopter $adopter,
+        private readonly ?SystemFlags $flags = null,
+        private readonly bool $active = true,
     ) {
     }
 
@@ -103,16 +110,123 @@ final class CommerceAdoptionContributor implements AdoptionContributor
 
     public function adopt(ApplicationContext $context, string $tenantUuid): void
     {
+        if ($this->flags?->schemaState() === 'widened') {
+            $this->adoptLate($context, $tenantUuid);
+            return;
+        }
+        $this->adoptPackRows($tenantUuid);
+        try {
+            $this->connection->transaction(fn () => $this->adoptCommerceRows($context, $tenantUuid));
+        } catch (\Throwable $e) {
+            // A store that is switched off must not stop the site from getting its workspaces; its rows
+            // stay as they are, and `thallo:tenancy:diagnose` names them.
+            if ($this->active || !self::cannotJoin($e)) {
+                throw $e;
+            }
+        }
+    }
+
+    public function unfinished(): ?string
+    {
+        $counts = $this->unassignedCounts();
+        if ($counts === []) {
+            return null;
+        }
+        $named = [];
+        foreach (['commerce_products' => 'product', 'commerce_orders' => 'order'] as $table => $name) {
+            $n = $counts[$table] ?? 0;
+            if ($n > 0) {
+                $named[] = $n . ' ' . $name . ($n === 1 ? '' : 's');
+            }
+        }
+        $total = array_sum($counts);
+        if ($named === []) {
+            $named[] = $total . ($total === 1 ? ' row' : ' rows') . ' of shop data';
+        }
+        $one = count($named) === 1 && str_starts_with($named[0], '1 ');
+
+        return implode(' and ', $named) . ' from before this site had workspaces '
+            . ($one ? 'belongs' : 'belong') . ' to no workspace and ' . ($one ? 'is' : 'are') . ' not shown.';
+    }
+
+    /** Once the schema is widened, Commerce always has a workspace: no work can hold the old rows. */
+    public function closesTheGate(): bool
+    {
+        return false;
+    }
+
+    /** All of it or nothing: a store must not be split between no workspace and the first one. */
+    private function adoptLate(ApplicationContext $context, string $tenantUuid): void
+    {
+        $left = $this->unfinished();
+        try {
+            $this->connection->transaction(function () use ($context, $tenantUuid): void {
+                $this->adoptPackRows($tenantUuid);
+                $this->adoptCommerceRows($context, $tenantUuid);
+            });
+        } catch (\Throwable $e) {
+            if (!self::cannotJoin($e)) {
+                throw $e;
+            }
+            throw new AdoptionRefusedException(
+                'Commerce works, but ' . $left . ' This could not join the first workspace, because there is '
+                . 'newer shop data in the workspaces already. Nothing was moved or deleted.',
+                previous: $e,
+            );
+        }
+    }
+
+    private function adoptPackRows(string $tenantUuid): void
+    {
         foreach (self::PACK_TABLES as $table) {
             $this->connection->table($table)
                 ->where('tenant_uuid', '')
                 ->update(['tenant_uuid' => $tenantUuid]);
         }
+    }
 
-        // Soft-resolved: Commerce's provider may be inactive even though its composer package is
-        // always present (design spec §3, "inactive-Commerce inertness"). Adoption is not
-        // destructive, so an inactive Commerce simply means there is nothing of Commerce's to
-        // adopt here — the pack's own link rows above are still adopted either way.
-        $this->adopter?->adopt($context, $tenantUuid);
+    /**
+     * TenantAdopter refuses once another workspace has rows, so it is only asked when there is
+     * something to move: adoption also runs when Commerce is switched on later.
+     */
+    private function adoptCommerceRows(ApplicationContext $context, string $tenantUuid): void
+    {
+        $rows = array_diff_key($this->unassignedCounts(), array_flip(self::PACK_TABLES));
+        if ($this->adopter !== null && $rows !== []) {
+            $this->adopter->adopt($context, $tenantUuid);
+        }
+    }
+
+    /** Rows on both sides: TenantAdopter's own refusal, or a key that the workspace already has. */
+    private static function cannotJoin(\Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && DatabaseException::extractSqlState($cause) === '23505') {
+                return true;
+            }
+            if (str_starts_with($cause->getMessage(), 'Commerce tenancy adoption refused')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, int> table => its rows with no workspace; only tables that have some */
+    private function unassignedCounts(): array
+    {
+        // Commerce's tables do not exist before it is first switched on.
+        $schema = $this->connection->getSchemaBuilder();
+        $counts = [];
+        foreach ($this->tables() as $table) {
+            $count = $schema->hasTable($table)
+                ? (int) $this->connection->table($table)->where('tenant_uuid', '')->count()
+                : 0;
+            if ($count > 0) {
+                $counts[$table] = $count;
+            }
+        }
+
+        return $counts;
     }
 }
