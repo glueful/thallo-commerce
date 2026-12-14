@@ -70,6 +70,7 @@ final class ShopPageCache implements RouteMiddleware
         private readonly bool $enabled,
         private readonly int $ttl,
         private readonly ApplicationContext $context,
+        private readonly ?\Thallo\Contracts\ThemeBlocks\BlockDefaults $blockDefaults = null,
     ) {
     }
 
@@ -269,6 +270,10 @@ final class ShopPageCache implements RouteMiddleware
     ): string {
         $theme = is_string($this->theme) ? $this->theme : ($this->theme)();
         $appearance = ($this->appearance)();
+        $mark = $this->blockDefaults?->cacheMark() ?? '';
+        if ($mark !== '') {
+            $appearance .= '-d' . $mark;
+        }
         $layout = $surface !== null && $generation !== null ? "{$surface}g{$generation}:" : '';
         return "shop:{$tenant}:{$locale}:{$theme}:{$appearance}:{$page}:{$layout}"
             . rawurlencode(RenderPageCache::normalizePath($path));

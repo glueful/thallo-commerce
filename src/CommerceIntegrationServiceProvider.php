@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Thallo\Commerce;
 
+use Thallo\Contracts\ThemeBlocks\BlockDefaults;
 use Thallo\Commerce\Http\Middleware\DiscountActorNamesMiddleware;
 use Thallo\Commerce\Staff\ActorNameDirectory;
 use Thallo\Commerce\Staff\UserActorNameDirectory;
@@ -1117,6 +1118,7 @@ final class CommerceIntegrationServiceProvider extends ServiceProvider implement
             (bool) config($context, 'thallo-commerce.shop_cache.enabled', true),
             (int) config($context, 'thallo-commerce.shop_cache.ttl', 3600),
             $context,
+            $container->has(BlockDefaults::class) ? $container->get(BlockDefaults::class) : null,
         );
     }
 
