@@ -121,7 +121,13 @@ final class PaymentRequestMailer
                 'type' => self::NOTIFICATION_TYPE,
                 'template_name' => self::TEMPLATE_KEY,
                 // Substitution at send time only — see the class docblock.
-                'template_data' => $placeholders + ['action_url' => $actionUrl],
+                // `app_name`/`current_year` are the shared header and footer's: the dispatcher
+                // hook that fills them for other mail does not run on this direct channel call.
+                'template_data' => $placeholders + [
+                    'action_url' => $actionUrl,
+                    'app_name' => $placeholders['store_name'] ?? '',
+                    'current_year' => date('Y'),
+                ],
             ]);
         } catch (\Throwable) {
             // Deliberately unbound and un-inspected: a transport throwable's message and its

@@ -127,6 +127,7 @@ final class SendOrderEmails
      */
     private function placeholderData(array $order, string $email): array
     {
+        $storeName = $this->storeName();
         $currency = strtoupper(trim((string) ($order['currency'] ?? 'USD')));
         $grandTotal = (int) ($order['grand_total'] ?? 0);
 
@@ -137,7 +138,10 @@ final class SendOrderEmails
                 ? ShopMoney::display($grandTotal, $currency)
                 : (string) $grandTotal,
             'status' => (string) ($order['status'] ?? ''),
-            'store_name' => $this->storeName(),
+            'store_name' => $storeName,
+            // The shared header and footer print {{app_name}}. Left out, the email extension
+            // fills in APP_NAME, and the footer would name something other than the store.
+            'app_name' => $storeName,
         ];
     }
 

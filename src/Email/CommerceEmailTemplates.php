@@ -41,9 +41,9 @@ final class CommerceEmailTemplates
                 description: 'Sent to the buyer the moment an order is placed.',
                 defaultSubject: 'Order {{order_number}} received — {{store_name}}',
                 defaultBody: self::body(
-                    'Thanks for your order!',
-                    'We\'ve received order <strong>{{order_number}}</strong> for '
-                    . '<strong>{{total}}</strong>. We\'ll email you again as it progresses.',
+                    '<p>Thanks for your order!</p>',
+                    '<p>We\'ve received order <strong>{{order_number}}</strong> for '
+                    . '<strong>{{total}}</strong>. We\'ll email you again as it progresses.</p>',
                 ),
                 placeholders: self::placeholders(),
                 owner: self::OWNER,
@@ -54,9 +54,9 @@ final class CommerceEmailTemplates
                 description: 'Sent to the buyer when an order\'s payment completes.',
                 defaultSubject: 'Payment received for {{order_number}} — {{store_name}}',
                 defaultBody: self::body(
-                    'Payment received',
-                    'Your payment of <strong>{{total}}</strong> for order '
-                    . '<strong>{{order_number}}</strong> has been received. Thank you!',
+                    '<p>Thank you!</p>',
+                    '<p>Your payment of <strong>{{total}}</strong> for order '
+                    . '<strong>{{order_number}}</strong> has been received.</p>',
                 ),
                 placeholders: self::placeholders(),
                 owner: self::OWNER,
@@ -67,9 +67,9 @@ final class CommerceEmailTemplates
                 description: 'Sent to the buyer when an order is fulfilled/shipped.',
                 defaultSubject: 'Order {{order_number}} is on its way — {{store_name}}',
                 defaultBody: self::body(
-                    'Your order is on its way',
-                    'Order <strong>{{order_number}}</strong> has been fulfilled. '
-                    . 'If it ships physically, it\'s now with the carrier.',
+                    '<p>Good news: your order is on its way.</p>',
+                    '<p>Order <strong>{{order_number}}</strong> has been fulfilled. '
+                    . 'If it ships physically, it\'s now with the carrier.</p>',
                 ),
                 placeholders: self::placeholders(),
                 owner: self::OWNER,
@@ -80,9 +80,9 @@ final class CommerceEmailTemplates
                 description: 'Sent to the buyer when an order is canceled.',
                 defaultSubject: 'Order {{order_number}} canceled — {{store_name}}',
                 defaultBody: self::body(
-                    'Your order was canceled',
-                    'Order <strong>{{order_number}}</strong> ({{total}}) has been canceled. '
-                    . 'If you were charged, the amount will be refunded through your payment method.',
+                    '<p>Order <strong>{{order_number}}</strong> for <strong>{{total}}</strong> '
+                    . 'has been canceled.</p>',
+                    '<p>If you were charged, the amount will be refunded through your payment method.</p>',
                 ),
                 placeholders: self::placeholders(),
                 owner: self::OWNER,
@@ -108,13 +108,13 @@ final class CommerceEmailTemplates
                 description: 'Sent to the customer with a secure link to pay an admin-created order.',
                 defaultSubject: 'Payment requested for {{order_number}} — {{store_name}}',
                 defaultBody: self::body(
-                    'Your payment link is ready',
-                    'Order <strong>{{order_number}}</strong> is awaiting payment of '
-                    . '<strong>{{total}}</strong>.',
-                )
-                . "<p><a href=\"{{action_url}}\">Pay for order {{order_number}}</a></p>\n"
-                . "<p>This link expires on <strong>{{expires_at}}</strong>. "
-                . "Please don't forward it — anyone holding it can pay this order.</p>\n",
+                    '<p>Order <strong>{{order_number}}</strong> is awaiting payment of '
+                    . '<strong>{{total}}</strong>.</p>',
+                    '<div style="text-align: center; margin: 30px 0;">'
+                    . '<a href="{{action_url}}" class="btn">Pay for order {{order_number}}</a></div>',
+                    '<p>This link expires on <strong>{{expires_at}}</strong>. '
+                    . 'Please don\'t forward it — anyone holding it can pay this order.</p>',
+                ),
                 placeholders: self::paymentRequestPlaceholders(),
                 owner: self::OWNER,
             ),
@@ -157,11 +157,17 @@ final class CommerceEmailTemplates
         ];
     }
 
-    /** Short, neutral HTML consistent with the email extension's own built-ins. */
-    private static function body(string $heading, string $paragraph): string
+    /**
+     * The layout every built-in template and the customer account mails share: the header partial
+     * (logo, and the subject as the title — so no heading in the copy), the copy in `.message`,
+     * the footer partial. All three restyle together from Settings › Email › Layout & partials.
+     */
+    private static function body(string ...$blocks): string
     {
-        return "<h2>{$heading}</h2>\n"
-            . "<p>{$paragraph}</p>\n"
-            . "<p>— {{store_name}}</p>\n";
+        return "{{> header}}\n"
+            . "<div class=\"message\">\n"
+            . implode('', array_map(static fn (string $block): string => "    {$block}\n", $blocks))
+            . "</div>\n"
+            . '{{> footer}}';
     }
 }
